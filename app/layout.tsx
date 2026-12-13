@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Script from "next/script";
+import { ClickTracker } from "@/components/analytics/ClickTracker";
 import { BASE_SEO_KEYWORDS, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
@@ -105,13 +107,38 @@ export default function RootLayout({
     ],
   };
 
+  const rawGtmId = (process.env.NEXT_PUBLIC_GTM_ID || "").trim();
+  const gtmId = /^GTM-[A-Z0-9]+$/i.test(rawGtmId) ? rawGtmId : null;
+  const rawGaId = (process.env.NEXT_PUBLIC_GA_ID || "").trim();
+  const gaId = /^G-[A-Z0-9]+$/i.test(rawGaId) ? rawGaId : null;
+
   return (
     <html lang="en">
       <body>
+        {gtmId && (
+          <Script
+            src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`}
+            strategy="afterInteractive"
+          />
+        )}
+        {gaId && (
+          <Script
+            src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+            strategy="afterInteractive"
+          />
+        )}
+        {(gtmId || gaId) && (
+          <Script id="gtag-init" strategy="afterInteractive">
+            {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());${gaId ? `\ngtag('config', '${gaId}');` : ""}`}
+          </Script>
+        )}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        <ClickTracker />
         {children}
       </body>
     </html>

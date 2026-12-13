@@ -792,6 +792,7 @@ export function CatalogClient() {
             rel="noopener noreferrer"
             className="zui-github-btn"
             aria-label="View Zombie UI on GitHub"
+            data-track="github_click"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path
@@ -809,6 +810,7 @@ export function CatalogClient() {
             onClick={toggleTheme}
             aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
             title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            data-track="theme_toggle"
           >
             {theme === "dark" ? (
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
@@ -833,7 +835,11 @@ export function CatalogClient() {
             )}
           </button>
 
-          <Link href="/playground/silk-designs-card" className="zui-nav-cta">
+          <Link
+            href="/playground/silk-designs-card"
+            className="zui-nav-cta"
+            data-track="cta_get_started"
+          >
             Get started
           </Link>
         </div>
@@ -853,12 +859,17 @@ export function CatalogClient() {
         </p>
 
         <div className="zui-hero-actions">
-          <a href="#components" className="zui-btn-primary">
+          <a
+            href="#components"
+            className="zui-btn-primary"
+            data-track="hero_browse_components"
+          >
             Browse components
           </a>
           <Link
             href="/playground/silk-designs-card"
             className="zui-btn-secondary"
+            data-track="hero_open_playground"
           >
             Open playground
           </Link>

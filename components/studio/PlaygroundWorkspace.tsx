@@ -824,6 +824,8 @@ export function PlaygroundWorkspace({
                   </button>
                   <button
                     type="button"
+                    data-track="download_tsx"
+                    data-track-component={meta.filePath}
                     onClick={() => {
                       const fileName =
                         meta.filePath.split("/").pop() || "component.tsx";
