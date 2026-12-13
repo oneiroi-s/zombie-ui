@@ -6,6 +6,7 @@ import Link from "next/link";
 export type StudioRouteHref =
   | "/"
   | "/test"
+  | "/playground/card-reveal"
   | "/playground/silk-designs-card"
   | "/playground/growth-poster"
   | "/playground/pixel-prompt-button"
@@ -14,6 +15,7 @@ export type StudioRouteHref =
 
 const NAV_ITEMS: ReadonlyArray<{ href: StudioRouteHref; label: string }> = [
   { href: "/", label: "Components" },
+  { href: "/playground/card-reveal", label: "Card Reveal" },
   { href: "/playground/silk-designs-card", label: "Silk Designs Card" },
   { href: "/playground/growth-poster", label: "Growth Poster" },
   { href: "/playground/pixel-prompt-button", label: "Pixel Prompt Button" },
@@ -101,15 +103,16 @@ export function StudioHeader({
           <img
             src="/logo.jpg"
             alt="Zombie UI logo"
-            width={26}
-            height={26}
+            width={34}
+            height={34}
             style={{
-              width: 26,
-              height: 26,
-              borderRadius: 6,
+              width: 34,
+              height: 34,
+              borderRadius: 8,
               objectFit: "cover",
               display: "block",
-              backgroundColor: "#000000",
+              backgroundColor: "#ffffff",
+              imageRendering: "pixelated",
               borderWidth: 1,
               borderStyle: "solid",
               borderColor: "#262634"

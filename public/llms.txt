@@ -1,6 +1,6 @@
 # Zombie UI
 
-> Interactive React, WebGL, SVG, and Figma Make UI components built for startup founders, product designers, and engineers.
+> Interactive UI for React & Figma Make built for startup founders, product designers, and engineers.
 
 Zombie UI (https://zombieui.xyz) is an open-source (MIT) collection of zero-dependency React + TypeScript components and design engineer tools with live interactive studio playgrounds, 1-click Figma SVG/PNG clipboard export, and compact HTML `.md` prompts for Figma Make.
 
@@ -15,6 +15,7 @@ Zombie UI (https://zombieui.xyz) is an open-source (MIT) collection of zero-depe
 - **Frontend Developer Components**: Built with native WebGL1 shaders, 2D HTML5 Canvas, and inline SVG—zero external animation or UI package lock-in.
 
 ## Components & Playgrounds
+- [Card Reveal](https://zombieui.xyz/playground/card-reveal): Dark studio grid hero with drifting Stoic tags, pointer parallax, 4 corner registration marks, and clip-path photo reveal.
 - [Silk Designs Card](https://zombieui.xyz/playground/silk-designs-card): 300x300 interactive card powered by a domain-warped fBm 3D silk WebGL fragment shader, curved SVG cream panel, and 3D pointer tilt.
 - [Growth Poster](https://zombieui.xyz/playground/growth-poster): Diagonal gradient-band poster generator with Playfair Display + Inter typography, film grain, theme presets, and PNG export.
 - [Paper Burn Button](https://zombieui.xyz/playground/paper-burn): Press-and-hold WebGL combustion shader button with FBM ember edges, charred carbon, drifting ash particles, and a built-in Restore button.

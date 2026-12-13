@@ -9,6 +9,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/docs/react", priority: 0.9, changeFrequency: "weekly" as const },
     { path: "/docs/figma-make", priority: 0.9, changeFrequency: "weekly" as const },
     {
+      path: "/playground/card-reveal",
+      priority: 0.9,
+      changeFrequency: "weekly" as const,
+    },
+    {
       path: "/playground/silk-designs-card",
       priority: 0.9,
       changeFrequency: "weekly" as const,

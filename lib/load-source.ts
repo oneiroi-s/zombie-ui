@@ -48,3 +48,10 @@ export function loadSilkDesignsCardSource(): string {
 export function loadGrowthPosterSource(): string {
   return loadComponentSource("growth-poster.tsx");
 }
+
+/**
+ * Load the self-contained CardReveal TSX source for studio code export.
+ */
+export function loadCardRevealSource(): string {
+  return loadComponentSource("card-reveal.tsx");
+}

@@ -635,9 +635,18 @@ export const HeatDistortion = React.forwardRef<
       ro.observe(canvas);
 
       let rafId = 0;
+      let isVisible = true;
+      let isDisposed = false;
       let lastMs = performance.now();
 
+      const scheduleNext = () => {
+        if (isDisposed || !isVisible || document.hidden || rafId) return;
+        rafId = requestAnimationFrame(tick);
+      };
+
       const tick = (now: number) => {
+        rafId = 0;
+        if (isDisposed || !isVisible || document.hidden) return;
         const dt = Math.min((now - lastMs) / 1000, 0.1);
         lastMs = now;
         const c = cfgRef.current;
@@ -647,13 +656,49 @@ export const HeatDistortion = React.forwardRef<
         }
         sim.mouseAmount += (sim.mouseTarget - sim.mouseAmount) * 0.1;
         renderFrame();
-        rafId = requestAnimationFrame(tick);
+        scheduleNext();
       };
 
-      rafId = requestAnimationFrame(tick);
+      const io =
+        typeof IntersectionObserver !== "undefined"
+          ? new IntersectionObserver(
+              (entries) => {
+                isVisible = Boolean(entries[0]?.isIntersecting);
+                if (isVisible) {
+                  lastMs = performance.now();
+                  scheduleNext();
+                } else if (rafId) {
+                  cancelAnimationFrame(rafId);
+                  rafId = 0;
+                }
+              },
+              { rootMargin: "120px" }
+            )
+          : null;
+
+      io?.observe(canvas);
+
+      const handleVis = () => {
+        if (document.hidden) {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+        } else {
+          lastMs = performance.now();
+          scheduleNext();
+        }
+      };
+      document.addEventListener("visibilitychange", handleVis);
+
+      renderFrame();
+      scheduleNext();
 
       return () => {
-        cancelAnimationFrame(rafId);
+        isDisposed = true;
+        if (rafId) cancelAnimationFrame(rafId);
+        io?.disconnect();
+        document.removeEventListener("visibilitychange", handleVis);
         ro.disconnect();
         glStateRef.current = null;
         if (texture) gl.deleteTexture(texture);

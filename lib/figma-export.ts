@@ -442,6 +442,31 @@ loop();
 </script>
 </body>
 </html>`,
+    "card-reveal": `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Card Reveal</title>
+<style>
+  html,body{margin:0;min-height:100vh;background:#161616;color:#fff;font-family:Inter,system-ui,sans-serif;overflow:hidden}
+  .stage{position:relative;height:100vh;background-image:linear-gradient(#2c2c2c 1px,transparent 1px),linear-gradient(90deg,#2c2c2c 1px,transparent 1px);background-size:240px 280px;background-position:calc(50% - 120px) calc(50% - 140px)}
+  .card{position:absolute;left:50%;top:50%;width:240px;height:280px;transform:translate(-50%,-50%);background:#fff;color:#111;padding:20px;cursor:pointer;transition:all .7s cubic-bezier(.22,1,.36,1)}
+  .card.open{width:100vw;height:100vh}
+  .tag{position:absolute;padding:4px 8px;font:600 11px/1 monospace;text-transform:uppercase;border-radius:2px}
+</style>
+</head>
+<body>
+<main class="stage">
+  <span class="tag" style="left:24%;top:12%;background:#d6f56a;color:#1a2400">Memento mori</span>
+  <span class="tag" style="left:76%;top:28%;background:#a56cc1;color:#fff">Stoicism</span>
+  <span class="tag" style="left:14%;top:68%;background:#8be58b;color:#06260a">Self-mastery</span>
+  <section class="card" onclick="this.classList.toggle('open')">
+    <h1 style="margin:0;font-size:17px;font-weight:500">Have an idea?<br>We'll make it real.</h1>
+  </section>
+</main>
+</body>
+</html>`,
   };
 
   const htmlSource =

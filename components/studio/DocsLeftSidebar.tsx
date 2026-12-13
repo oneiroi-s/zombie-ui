@@ -8,6 +8,7 @@ export const SIDEBAR_COMPONENTS: ReadonlyArray<{
   label: string;
   isNew?: boolean;
 }> = [
+  { href: "/playground/card-reveal", label: "Card Reveal", isNew: true },
   { href: "/playground/silk-designs-card", label: "Silk Designs Card", isNew: true },
   { href: "/playground/growth-poster", label: "Growth Poster", isNew: true },
   { href: "/playground/paper-burn", label: "Paper Burn" },
@@ -32,61 +33,51 @@ export function DocsLeftSidebar({ activeHref }: { activeHref: string }) {
     c.label.toLowerCase().includes(sidebarQuery.trim().toLowerCase())
   );
 
-  const installHref = activeHref === "/introduction" ? "/docs/react#installation" : "#installation";
-  const usageHref = activeHref === "/introduction" ? "/docs/react#usage" : "#usage";
+  const installHref =
+    activeHref === "/introduction" ? "/docs/react#installation" : "#installation";
+  const usageHref =
+    activeHref === "/introduction" ? "/docs/react#usage" : "#usage";
+
+  const navItemCls = (active: boolean) =>
+    `flex items-center justify-between gap-2 px-2.5 py-[7px] rounded-[7px] text-[13px] font-medium no-underline transition-[background-color,color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:translate-x-[2px] ${
+      active
+        ? "bg-[#18181d] text-white"
+        : "text-[#a1a1aa] hover:bg-[#141418] hover:text-[#f4f4f5]"
+    }`;
+
+  const sectionBtnCls =
+    "w-full flex items-center justify-between px-2.5 mb-1.5 border-0 bg-transparent cursor-pointer text-left text-[10.5px] font-semibold tracking-[0.08em] uppercase text-[#71717a]";
 
   return (
-    <aside className="docs-left" aria-label="Site navigation">
-      <div style={{ padding: "0 4px" }}>
+    <aside
+      className="border-b md:border-b-0 md:border-r border-[#1e1e24] px-3 pt-4 pb-8 md:sticky md:top-0 md:h-screen overflow-y-auto flex flex-col gap-[18px] bg-[#09090b]"
+      aria-label="Site navigation"
+    >
+      <div className="px-1">
         <Link
           href="/"
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 9,
-            textDecoration: "none",
-            color: "#f4f4f5",
-            marginBottom: 14,
-          }}
+          className="inline-flex items-center gap-[9px] no-underline text-[#f4f4f5] mb-3.5"
         >
           <img
             src="/logo.jpg"
             alt="Zombie UI logo"
-            width={26}
-            height={26}
-            style={{
-              width: 26,
-              height: 26,
-              borderRadius: 6,
-              objectFit: "cover",
-              display: "block",
-              backgroundColor: "#000000",
-              border: "1px solid #262634",
-            }}
+            width={36}
+            height={36}
+            className="w-9 h-9 rounded-[8px] object-cover block bg-white [image-rendering:pixelated] border border-[#262634]"
           />
-          <span style={{ fontSize: 14, fontWeight: 600, letterSpacing: "-0.01em" }}>
+          <span className="text-[14px] font-semibold tracking-[-0.01em]">
             Zombie UI
           </span>
         </Link>
 
-        <div style={{ position: "relative" }}>
+        <div className="relative">
           <input
             type="search"
             value={sidebarQuery}
             onChange={(e) => setSidebarQuery(e.target.value)}
             placeholder="Filter pages"
             aria-label="Filter component pages"
-            style={{
-              width: "100%",
-              height: 32,
-              padding: "0 10px 0 30px",
-              borderRadius: 8,
-              border: "1px solid #24242b",
-              backgroundColor: "#121216",
-              color: "#e4e4e7",
-              fontSize: 12.5,
-              outline: "none",
-            }}
+            className="w-full h-8 pl-[30px] pr-2.5 rounded-[8px] border border-[#24242b] bg-[#121216] text-[#e4e4e7] text-[12.5px] outline-none focus:border-[#32323c]"
           />
           <svg
             width="13"
@@ -94,14 +85,7 @@ export function DocsLeftSidebar({ activeHref }: { activeHref: string }) {
             viewBox="0 0 16 16"
             fill="none"
             aria-hidden="true"
-            style={{
-              position: "absolute",
-              left: 10,
-              top: "50%",
-              transform: "translateY(-50%)",
-              color: "#71717a",
-              pointerEvents: "none",
-            }}
+            className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#71717a] pointer-events-none"
           >
             <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.4" />
             <path
@@ -119,17 +103,7 @@ export function DocsLeftSidebar({ activeHref }: { activeHref: string }) {
           type="button"
           onClick={() => setGetStartedOpen((prev) => !prev)}
           aria-expanded={getStartedOpen}
-          className="docs-section-label"
-          style={{
-            width: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            border: "none",
-            background: "transparent",
-            cursor: "pointer",
-            textAlign: "left",
-          }}
+          className={sectionBtnCls}
         >
           <span>Get Started</span>
           <svg
@@ -138,11 +112,9 @@ export function DocsLeftSidebar({ activeHref }: { activeHref: string }) {
             viewBox="0 0 16 16"
             fill="none"
             aria-hidden="true"
-            style={{
-              color: "#71717a",
-              transform: getStartedOpen ? "rotate(0deg)" : "rotate(-90deg)",
-              transition: "transform 160ms cubic-bezier(0.22, 1, 0.36, 1)",
-            }}
+            className={`text-[#71717a] transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              getStartedOpen ? "rotate-0" : "-rotate-90"
+            }`}
           >
             <path
               d="M4 6L8 10L12 6"
@@ -155,11 +127,10 @@ export function DocsLeftSidebar({ activeHref }: { activeHref: string }) {
         </button>
 
         {getStartedOpen && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <div className="flex flex-col gap-[2px]">
             <Link
               href="/introduction"
-              className="docs-nav-item"
-              data-active={activeHref === "/introduction"}
+              className={navItemCls(activeHref === "/introduction")}
             >
               <span>Introduction</span>
             </Link>
@@ -169,15 +140,9 @@ export function DocsLeftSidebar({ activeHref }: { activeHref: string }) {
                 type="button"
                 onClick={() => setDocsOpen((prev) => !prev)}
                 aria-expanded={docsOpen}
-                className="docs-nav-item"
-                data-active={isDocsRoute && !docsOpen}
-                style={{
-                  width: "100%",
-                  border: "none",
-                  background: "transparent",
-                  cursor: "pointer",
-                  textAlign: "left",
-                }}
+                className={`w-full border-0 bg-transparent cursor-pointer text-left ${navItemCls(
+                  isDocsRoute && !docsOpen
+                )}`}
               >
                 <span>Documentation</span>
                 <svg
@@ -186,12 +151,9 @@ export function DocsLeftSidebar({ activeHref }: { activeHref: string }) {
                   viewBox="0 0 16 16"
                   fill="none"
                   aria-hidden="true"
-                  style={{
-                    color: "#71717a",
-                    transform: docsOpen ? "rotate(180deg)" : "rotate(0deg)",
-                    transition: "transform 140ms ease",
-                    flexShrink: 0,
-                  }}
+                  className={`text-[#71717a] shrink-0 transition-transform duration-150 ${
+                    docsOpen ? "rotate-180" : "rotate-0"
+                  }`}
                 >
                   <path
                     d="M4 6L8 10L12 6"
@@ -204,31 +166,20 @@ export function DocsLeftSidebar({ activeHref }: { activeHref: string }) {
               </button>
 
               {docsOpen && (
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 2,
-                    marginLeft: 12,
-                    paddingLeft: 10,
-                    borderLeft: "1px solid #24242b",
-                    marginTop: 2,
-                    marginBottom: 4,
-                  }}
-                >
+                <div className="flex flex-col gap-[2px] ml-3 pl-2.5 border-l border-[#24242b] mt-[2px] mb-1">
                   <Link
                     href="/docs/react"
-                    className="docs-nav-item"
-                    data-active={activeHref === "/docs/react" || activeHref === "/docs"}
-                    style={{ fontSize: 12.5, padding: "6px 10px" }}
+                    className={`${navItemCls(
+                      activeHref === "/docs/react" || activeHref === "/docs"
+                    )} !text-[12.5px] !py-1.5`}
                   >
                     <span>React</span>
                   </Link>
                   <Link
                     href="/docs/figma-make"
-                    className="docs-nav-item"
-                    data-active={activeHref === "/docs/figma-make"}
-                    style={{ fontSize: 12.5, padding: "6px 10px" }}
+                    className={`${navItemCls(
+                      activeHref === "/docs/figma-make"
+                    )} !text-[12.5px] !py-1.5`}
                   >
                     <span>Figma Make</span>
                   </Link>
@@ -236,17 +187,17 @@ export function DocsLeftSidebar({ activeHref }: { activeHref: string }) {
               )}
             </div>
 
-            <a href={installHref} className="docs-nav-item">
+            <a href={installHref} className={navItemCls(false)}>
               <span>Installation</span>
             </a>
-            <a href={usageHref} className="docs-nav-item">
+            <a href={usageHref} className={navItemCls(false)}>
               <span>Usage</span>
             </a>
             <a
               href="https://github.com/oneiroi-s/zombie-ui"
               target="_blank"
               rel="noopener noreferrer"
-              className="docs-nav-item"
+              className={navItemCls(false)}
             >
               <span>GitHub</span>
             </a>
@@ -259,17 +210,7 @@ export function DocsLeftSidebar({ activeHref }: { activeHref: string }) {
           type="button"
           onClick={() => setComponentsOpen((prev) => !prev)}
           aria-expanded={componentsOpen}
-          className="docs-section-label"
-          style={{
-            width: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            border: "none",
-            background: "transparent",
-            cursor: "pointer",
-            textAlign: "left",
-          }}
+          className={sectionBtnCls}
         >
           <span>Components</span>
           <svg
@@ -278,11 +219,9 @@ export function DocsLeftSidebar({ activeHref }: { activeHref: string }) {
             viewBox="0 0 16 16"
             fill="none"
             aria-hidden="true"
-            style={{
-              color: "#71717a",
-              transform: componentsOpen ? "rotate(0deg)" : "rotate(-90deg)",
-              transition: "transform 160ms cubic-bezier(0.22, 1, 0.36, 1)",
-            }}
+            className={`text-[#71717a] transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              componentsOpen ? "rotate-0" : "-rotate-90"
+            }`}
           >
             <path
               d="M4 6L8 10L12 6"
@@ -295,16 +234,19 @@ export function DocsLeftSidebar({ activeHref }: { activeHref: string }) {
         </button>
 
         {componentsOpen && (
-          <nav style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <nav className="flex flex-col gap-[2px]">
             {filteredComponents.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="docs-nav-item"
-                data-active={activeHref === item.href}
+                className={navItemCls(activeHref === item.href)}
               >
                 <span>{item.label}</span>
-                {item.isNew && <span className="docs-new-badge">New</span>}
+                {item.isNew && (
+                  <span className="text-[10.5px] font-semibold px-[7px] py-[1px] rounded-full bg-[rgba(250,204,21,0.16)] text-[#facc15] border border-[rgba(250,204,21,0.32)]">
+                    New
+                  </span>
+                )}
               </Link>
             ))}
           </nav>

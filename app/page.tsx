@@ -3,9 +3,9 @@ import { CatalogClient } from "@/components/catalog/CatalogClient";
 import { createPageMetadata, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "React UI & Figma Make Components for Founders, Designers & Engineers",
+  title: "Interactive UI for React & Figma Make",
   description:
-    "Zombie UI helps founders, designers, and engineers ship standout products faster—tune WebGL silk shaders, posters, and animated buttons live, then copy React TSX or export straight to Figma and Figma Make.",
+    "Zombie UI helps founders, designers, and engineers build interactive UI for React & Figma Make—tune WebGL silk shaders, posters, and animated buttons live, then copy React TSX or HTML specs.",
   path: "/",
   keywords: [
     "ui components for founders",

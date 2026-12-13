@@ -933,13 +933,15 @@ export const PaperBurn = React.forwardRef<PaperBurnHandle, PaperBurnProps>(
       renderFrame: () => void;
       uploadSourceTexture: () => void;
     } | null>(null);
+    const wakeLoopRef = React.useRef<(() => void) | null>(null);
 
     React.useEffect(() => {
       if (burnMode !== "hold" && isBurnedOut) {
         simRef.current.completed = false;
         setIsBurnedOut(false);
       }
-    }, [burnMode, isBurnedOut]);
+      wakeLoopRef.current?.();
+    }, [burnMode, isBurnedOut, paused, progress]);
 
     const spawnAshFlake = React.useCallback(
       (kind: "burning" | "burst" | "aftermath", effP: number) => {
@@ -1540,9 +1542,18 @@ export const PaperBurn = React.forwardRef<PaperBurnHandle, PaperBurnProps>(
         ro.observe(canvas);
 
         let rafId = 0;
+        let isVisible = true;
+        let isDisposed = false;
         let lastMs = performance.now();
 
+        const scheduleNext = () => {
+          if (isDisposed || !isVisible || document.hidden || rafId) return;
+          rafId = requestAnimationFrame(tick);
+        };
+
         const tick = (now: number) => {
+          rafId = 0;
+          if (isDisposed || !isVisible || document.hidden) return;
           const dt = Math.min((now - lastMs) / 1000, 0.1);
           lastMs = now;
           const c = cfgRef.current;
@@ -1591,6 +1602,7 @@ export const PaperBurn = React.forwardRef<PaperBurnHandle, PaperBurnProps>(
                       sim.completed = false;
                       sim.recoveringReset = true;
                       setIsBurnedOut(false);
+                      wakeLoopRef.current?.();
                     }, c.autoResetDelay);
                   }
                 }
@@ -1608,6 +1620,9 @@ export const PaperBurn = React.forwardRef<PaperBurnHandle, PaperBurnProps>(
           const effectiveHoverTarget =
             c.hoverEmber && !sim.completed ? sim.hoverTarget : 0;
           sim.hoverAmount += (effectiveHoverTarget - sim.hoverAmount) * 0.12;
+          if (effectiveHoverTarget === 0 && sim.hoverAmount < 0.002) {
+            sim.hoverAmount = 0;
+          }
 
           const effP = computeEffectiveProgress();
           const reported = Math.round(effP * 100) / 100;
@@ -1618,13 +1633,68 @@ export const PaperBurn = React.forwardRef<PaperBurnHandle, PaperBurnProps>(
 
           renderFrame();
           renderAshes(dt, effP);
-          rafId = requestAnimationFrame(tick);
+
+          const needsNextFrame =
+            !c.paused &&
+            (c.burnMode === "loop" ||
+              sim.holding ||
+              sim.recoveringReset ||
+              sim.holdProgress > 0 ||
+              sim.hoverAmount > 0 ||
+              effectiveHoverTarget > 0 ||
+              c.progress > 0 ||
+              ashesRef.current.length > 0);
+
+          if (needsNextFrame) {
+            scheduleNext();
+          }
         };
 
-        rafId = requestAnimationFrame(tick);
+        wakeLoopRef.current = () => {
+          lastMs = performance.now();
+          scheduleNext();
+        };
+
+        const io =
+          typeof IntersectionObserver !== "undefined"
+            ? new IntersectionObserver(
+                (entries) => {
+                  isVisible = Boolean(entries[0]?.isIntersecting);
+                  if (isVisible) {
+                    lastMs = performance.now();
+                    scheduleNext();
+                  } else if (rafId) {
+                    cancelAnimationFrame(rafId);
+                    rafId = 0;
+                  }
+                },
+                { rootMargin: "120px" }
+              )
+            : null;
+
+        io?.observe(canvas);
+
+        const handleVis = () => {
+          if (document.hidden) {
+            if (rafId) {
+              cancelAnimationFrame(rafId);
+              rafId = 0;
+            }
+          } else {
+            lastMs = performance.now();
+            scheduleNext();
+          }
+        };
+        document.addEventListener("visibilitychange", handleVis);
+
+        scheduleNext();
 
         return () => {
-          cancelAnimationFrame(rafId);
+          isDisposed = true;
+          wakeLoopRef.current = null;
+          if (rafId) cancelAnimationFrame(rafId);
+          io?.disconnect();
+          document.removeEventListener("visibilitychange", handleVis);
           ro.disconnect();
           glStateRef.current = null;
           if (texture) gl.deleteTexture(texture);
@@ -1771,6 +1841,7 @@ export const PaperBurn = React.forwardRef<PaperBurnHandle, PaperBurnProps>(
       sim.igniteY = pt.y;
       sim.recoveringReset = false;
       sim.holding = true;
+      wakeLoopRef.current?.();
     };
 
     const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
@@ -1783,6 +1854,7 @@ export const PaperBurn = React.forwardRef<PaperBurnHandle, PaperBurnProps>(
       simRef.current.mouseX = pt.x;
       simRef.current.mouseY = pt.y;
       simRef.current.hoverTarget = cfgRef.current.hoverEmber ? 1 : 0;
+      wakeLoopRef.current?.();
     };
 
     const handlePointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
@@ -1816,6 +1888,7 @@ export const PaperBurn = React.forwardRef<PaperBurnHandle, PaperBurnProps>(
         sim.igniteY = 0.5;
         sim.recoveringReset = false;
         sim.holding = true;
+        wakeLoopRef.current?.();
       }
     };
 

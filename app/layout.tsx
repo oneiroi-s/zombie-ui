@@ -7,11 +7,11 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — Interactive React Shaders, Buttons & Figma UI Kit`,
+    default: `${SITE_NAME} — Interactive UI for React & Figma Make`,
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "Interactive React, WebGL, and Figma Make UI components built for founders, designers, and engineers. Tune shaders and buttons live, then copy React TSX or export straight to Figma.",
+    "Interactive UI for React & Figma Make built for founders, designers, and engineers. Tune WebGL shaders, buttons, and canvas effects live, then copy React TSX or export HTML specs for Figma Make.",
   keywords: BASE_SEO_KEYWORDS,
   authors: [{ name: "Vaishnav" }],
   creator: "Vaishnav",
@@ -30,9 +30,9 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: `${SITE_NAME} — Figma to React & Design Engineer UI Components`,
+    title: `${SITE_NAME} — Interactive UI for React & Figma Make`,
     description:
-      "Frontend developer components and UI components for Figma. Customize WebGL silk shaders, paper burn buttons, pixel mosaics, heat distortion, and posters live, then export to React or Figma.",
+      "Interactive UI for React & Figma Make. Customize WebGL silk shaders, paper burn buttons, pixel mosaics, heat distortion, and posters live, then copy TSX or export for Figma Make.",
     images: [
       {
         url: `${SITE_URL}/logo.jpg`,
@@ -44,9 +44,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — Figma to React & Design Engineer UI Components`,
+    title: `${SITE_NAME} — Interactive UI for React & Figma Make`,
     description:
-      "Design engineer tools with zero-dependency React + TypeScript components, live WebGL/SVG playgrounds, and 1-click Figma export.",
+      "Interactive UI for React & Figma Make with zero-dependency TypeScript components, live WebGL/SVG playgrounds, and 1-click export.",
     images: [`${SITE_URL}/logo.jpg`],
   },
   robots: {
@@ -75,7 +75,7 @@ export default function RootLayout({
         name: SITE_NAME,
         url: SITE_URL,
         description:
-          "Design engineer tools and frontend developer components for Figma to React workflows.",
+          "Interactive UI for React & Figma Make—design engineer tools and frontend developer components.",
       },
       {
         "@type": "SoftwareApplication",
@@ -86,7 +86,7 @@ export default function RootLayout({
         image: `${SITE_URL}/logo.jpg`,
         keywords: BASE_SEO_KEYWORDS.join(", "),
         description:
-          "Zero-dependency React and TypeScript component library for founders, designers, and engineers—featuring interactive WebGL shader playgrounds, Figma exports, and Figma Make HTML templates.",
+          "Zero-dependency Interactive UI for React & Figma Make built for founders, designers, and engineers—featuring live WebGL shader playgrounds and HTML Markdown templates.",
         audience: {
           "@type": "Audience",
           audienceType: "Startup Founders, Product Designers, Design Engineers, Frontend Developers",
@@ -114,6 +114,18 @@ export default function RootLayout({
 
   return (
     <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+        />
+        <link
+          rel="stylesheet"
+          href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap"
+        />
+      </head>
       <body>
         {gtmId && (
           <Script

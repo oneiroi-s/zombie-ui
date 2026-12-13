@@ -740,8 +740,16 @@ export const PixelPromptButton = React.forwardRef<
 
     const st = animState.current;
     st.lastFrameMs = 0;
+    let isVisible = true;
+    let isDisposed = false;
 
     const tick = (now: number) => {
+      if (isDisposed || !isVisible || document.hidden) {
+        st.running = false;
+        st.rafId = 0;
+        st.lastFrameMs = 0;
+        return;
+      }
       const cfg = configRef.current;
       const g = cfg.grid;
       const p = cfg.palette;
@@ -1107,7 +1115,7 @@ export const PixelPromptButton = React.forwardRef<
             Math.abs(st.curX - goalX) > 0.002 ||
             Math.abs(st.curY - goalY) > 0.002));
 
-      if (stillMoving) {
+      if (stillMoving && isVisible && !document.hidden && !isDisposed) {
         st.rafId = requestAnimationFrame(tick);
       } else {
         st.running = false;
@@ -1117,17 +1125,55 @@ export const PixelPromptButton = React.forwardRef<
     };
 
     const startLoop = () => {
+      if (isDisposed || !isVisible || document.hidden) return;
       if (!st.running) {
         st.running = true;
         st.rafId = requestAnimationFrame(tick);
       }
     };
 
+    const io =
+      typeof IntersectionObserver !== "undefined" && btnRef.current
+        ? new IntersectionObserver(
+            (entries) => {
+              isVisible = Boolean(entries[0]?.isIntersecting);
+              if (isVisible) {
+                startLoop();
+              } else if (st.rafId) {
+                cancelAnimationFrame(st.rafId);
+                st.rafId = 0;
+                st.running = false;
+                st.lastFrameMs = 0;
+              }
+            },
+            { rootMargin: "120px" }
+          )
+        : null;
+
+    if (io && btnRef.current) io.observe(btnRef.current);
+
+    const handleVis = () => {
+      if (document.hidden) {
+        if (st.rafId) {
+          cancelAnimationFrame(st.rafId);
+          st.rafId = 0;
+          st.running = false;
+          st.lastFrameMs = 0;
+        }
+      } else {
+        startLoop();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVis);
+
     startLoopRef.current = startLoop;
     startLoop();
 
     return () => {
+      isDisposed = true;
       if (st.rafId) cancelAnimationFrame(st.rafId);
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", handleVis);
       st.running = false;
       st.rafId = 0;
     };

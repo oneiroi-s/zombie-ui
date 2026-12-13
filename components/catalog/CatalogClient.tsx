@@ -20,6 +20,11 @@ import {
   SilkDesignsCard,
   buildSilkDesignsUsageSnippet,
 } from "@/components/ui/silk-designs-card";
+import {
+  DEFAULT_CARD_REVEAL_CONFIG,
+  CardReveal,
+  buildCardRevealUsageSnippet,
+} from "@/components/ui/card-reveal";
 import { copyTextToClipboard } from "@/lib/figma-export";
 
 const GITHUB_REPO_URL = "https://github.com/vaishnav0931/screenshot-plugin-figma";
@@ -40,12 +45,174 @@ const PAPER_BURN_SNIPPET = buildPaperBurnUsageSnippet(
   DEFAULT_PAPER_BURN_CONFIG
 );
 
+type HeroBarDef = {
+  w: number;
+  o: number;
+  accent?: boolean;
+  slant?: "left" | "right";
+  hideSm?: boolean;
+};
+
+const HERO_TOP_BARS_A: HeroBarDef[] = [
+  { w: 3, o: 0.9 },
+  { w: 2, o: 0.85 },
+  { w: 3, o: 0.9 },
+  { w: 2, o: 0.85 },
+  { w: 3, o: 0.9 },
+  { w: 1, o: 0.35 },
+  { w: 3, o: 0.9 },
+  { w: 1, o: 0.28, slant: "left" },
+  { w: 1, o: 0.25 },
+  { w: 1, o: 0.25 },
+  { w: 1, o: 0.35 },
+  { w: 2, o: 0.82 },
+  { w: 2, o: 0.82 },
+  { w: 2, o: 0.82 },
+  { w: 4, o: 0.92, accent: true },
+  { w: 3, o: 0.9 },
+  { w: 3, o: 0.9 },
+  { w: 3, o: 0.9 },
+  { w: 3, o: 0.9 },
+  { w: 3, o: 0.9 },
+  { w: 1, o: 0.35 },
+  { w: 3, o: 0.9 },
+  { w: 3, o: 0.9 },
+  { w: 3, o: 0.9 },
+  { w: 3, o: 0.9, hideSm: true },
+  { w: 3, o: 0.9, hideSm: true },
+  { w: 1, o: 0.3, hideSm: true },
+  { w: 3, o: 0.9, hideSm: true },
+  { w: 2, o: 0.85, hideSm: true },
+  { w: 3, o: 0.9, hideSm: true },
+  { w: 2, o: 0.82, hideSm: true },
+  { w: 1, o: 0.35, hideSm: true },
+  { w: 3, o: 0.9, hideSm: true },
+];
+
+const HERO_TOP_BARS_B: HeroBarDef[] = [
+  { w: 2, o: 0.85 },
+  { w: 2, o: 0.85 },
+  { w: 2, o: 0.85 },
+  { w: 1, o: 0.32 },
+  { w: 1, o: 0.32 },
+  { w: 3, o: 0.9 },
+  { w: 1, o: 0.32 },
+  { w: 2, o: 0.85 },
+  { w: 2, o: 0.85 },
+  { w: 2, o: 0.85 },
+  { w: 2, o: 0.85 },
+  { w: 2, o: 0.85, hideSm: true },
+  { w: 2, o: 0.85, hideSm: true },
+  { w: 1, o: 0.32, hideSm: true },
+  { w: 2, o: 0.85, hideSm: true },
+  { w: 3, o: 0.9, hideSm: true },
+];
+
+const HERO_BOT_BARS: HeroBarDef[] = [
+  { w: 1, o: 0.35 },
+  { w: 1, o: 0.35 },
+  { w: 1, o: 0.35 },
+  { w: 1, o: 0.35 },
+  { w: 2, o: 0.85 },
+  { w: 2, o: 0.85 },
+  { w: 2, o: 0.85 },
+  { w: 2, o: 0.85 },
+  { w: 2, o: 0.85 },
+  { w: 2, o: 0.85 },
+  { w: 4, o: 0.92, accent: true },
+  { w: 3, o: 0.9 },
+  { w: 3, o: 0.9 },
+  { w: 3, o: 0.9 },
+  { w: 2, o: 0.85 },
+  { w: 2, o: 0.85 },
+  { w: 1, o: 0.35 },
+  { w: 2, o: 0.85 },
+  { w: 1, o: 0.35 },
+  { w: 2, o: 0.85 },
+  { w: 3, o: 0.9 },
+  { w: 3, o: 0.9 },
+  { w: 3, o: 0.9 },
+  { w: 2, o: 0.85 },
+  { w: 2, o: 0.85 },
+  { w: 3, o: 0.9 },
+  { w: 2, o: 0.85 },
+  { w: 1, o: 0.35 },
+  { w: 2, o: 0.85 },
+  { w: 3, o: 0.9 },
+  { w: 2, o: 0.85 },
+  { w: 2, o: 0.85 },
+  { w: 3, o: 0.9 },
+  { w: 2, o: 0.85, hideSm: true },
+  { w: 2, o: 0.85, hideSm: true },
+  { w: 2, o: 0.85, hideSm: true },
+  { w: 2, o: 0.85, hideSm: true },
+  { w: 2, o: 0.85, hideSm: true },
+  { w: 2, o: 0.85, hideSm: true },
+  { w: 1, o: 0.35, hideSm: true },
+  { w: 1, o: 0.35, hideSm: true },
+  { w: 2, o: 0.85, hideSm: true },
+  { w: 2, o: 0.85, hideSm: true },
+  { w: 2, o: 0.85, hideSm: true },
+  { w: 2, o: 0.85, hideSm: true },
+  { w: 2, o: 0.85, hideSm: true },
+  { w: 3, o: 0.92, slant: "right" },
+  { w: 3, o: 0.9, hideSm: true },
+  { w: 3, o: 0.9, hideSm: true },
+  { w: 2, o: 0.85, hideSm: true },
+  { w: 2, o: 0.85, hideSm: true },
+  { w: 2, o: 0.85, hideSm: true },
+  { w: 2, o: 0.85, hideSm: true },
+  { w: 1, o: 0.35, hideSm: true },
+  { w: 1, o: 0.35, hideSm: true },
+];
+
+function getWindsurfBarStyle(
+  bar: HeroBarDef,
+  idx: number,
+  hoveredIdx: number | null
+): React.CSSProperties {
+  const baseTilt = bar.slant === "left" ? -16 : bar.slant === "right" ? 16 : 0;
+  const baseScale = baseTilt !== 0 ? 1.04 : 1;
+
+  if (hoveredIdx === null) {
+    return {
+      width: bar.w,
+      opacity: bar.o,
+      transform: baseTilt !== 0 ? `rotate(${baseTilt}deg) scaleY(${baseScale})` : undefined,
+    };
+  }
+
+  const dist = idx - hoveredIdx;
+  const absDist = Math.abs(dist);
+  if (absDist > 8) {
+    return {
+      width: bar.w,
+      opacity: bar.o,
+      transform: baseTilt !== 0 ? `rotate(${baseTilt}deg) scaleY(${baseScale})` : undefined,
+    };
+  }
+
+  const wave = Math.exp(-(dist * dist) / 12);
+  const sailTilt = baseTilt + dist * -1.6 * wave;
+  const scaleY = baseScale + 0.14 * wave;
+  const liftY = -4 * wave;
+
+  return {
+    width: bar.w,
+    opacity: Math.min(1, bar.o + (1 - bar.o) * wave),
+    backgroundColor: !bar.accent && wave > 0.72 ? "var(--zui-accent)" : undefined,
+    transform: `translateY(${liftY.toFixed(2)}px) rotate(${sailTilt.toFixed(2)}deg) scaleY(${scaleY.toFixed(3)})`,
+  };
+}
+
 export function CatalogClient() {
   const router = useRouter();
   const [theme, setTheme] = React.useState<"dark" | "light">("dark");
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
   const [statusMsg, setStatusMsg] = React.useState<string | null>(null);
   const [searchQuery, setSearchQuery] = React.useState("");
+  const [hoveredTopBar, setHoveredTopBar] = React.useState<number | null>(null);
+  const [hoveredBotBar, setHoveredBotBar] = React.useState<number | null>(null);
   const [categoryFilter, setCategoryFilter] = React.useState<
     "all" | "shader" | "button"
   >("all");
@@ -137,6 +304,11 @@ export function CatalogClient() {
     );
   };
 
+  const showCardReveal = matchesFilter(
+    "Card Reveal",
+    "Animated grid stage with drifting Stoic tags, pointer parallax, 4 corner registration marks, and clip-path photo reveal.",
+    "shader"
+  );
   const showSilkCard = matchesFilter(
     "Silk Designs Card",
     "300x300 square Designs card with a domain-warped fbm 3D silk WebGL fragment shader, curved SVG cream tab, and 3D pointer tilt.",
@@ -164,6 +336,7 @@ export function CatalogClient() {
   );
 
   const visibleCount = [
+    showCardReveal,
     showSilkCard,
     showGrowthPoster,
     showPaperBurn,
@@ -171,600 +344,65 @@ export function CatalogClient() {
     showHeatDistortion,
   ].filter(Boolean).length;
 
+  const navLinkCls =
+    "text-[13px] font-medium text-[var(--zui-muted)] no-underline transition-colors duration-150 hover:text-[var(--zui-text)]";
+  const cardCls =
+    "flex flex-col overflow-hidden rounded-[14px] border border-[var(--zui-border)] bg-[var(--zui-surface)] cursor-pointer transition-[border-color,transform,box-shadow] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[var(--zui-border-strong)] hover:-translate-y-[3px] hover:shadow-[0_14px_32px_rgba(0,0,0,0.14)]";
+  const stageCls =
+    "zui-stage-preview min-h-[320px] p-7 flex items-center justify-center";
+  const cardBodyCls =
+    "flex-1 bg-[var(--zui-surface)] border-t border-[var(--zui-border)] px-5 py-[18px] flex flex-col justify-between gap-4";
+  const cardTopCls = "flex items-start justify-between gap-3";
+  const cardTitleCls =
+    "text-[16px] font-semibold tracking-[-0.01em] text-[var(--zui-text)] no-underline";
+  const cardTagCls =
+    "text-[11px] font-medium px-2 py-[2px] rounded-[6px] bg-[var(--zui-surface-2)] border border-[var(--zui-border)] text-[var(--zui-muted)] whitespace-nowrap";
+  const cardDescCls =
+    "mt-1.5 mb-0 text-[13.5px] leading-[1.55] text-[var(--zui-muted)] max-w-[56ch]";
+  const cardPrimaryBtnCls =
+    "zui-btn-card-primary h-[33px] px-[14px] rounded-[8px] bg-[var(--zui-accent)] border border-[#eab308] text-[var(--zui-accent-ink)] text-[12.5px] font-semibold no-underline inline-flex items-center justify-center cursor-pointer";
+  const cardSecondaryBtnCls =
+    "zui-btn-card-secondary h-[33px] px-[14px] rounded-[8px] bg-[var(--zui-btn-bg)] border border-[var(--zui-border)] text-[var(--zui-btn-text)] text-[12.5px] font-semibold no-underline inline-flex items-center justify-center cursor-pointer";
+  const featureCardCls =
+    "p-[22px] rounded-[12px] bg-[var(--zui-surface)] border border-[var(--zui-border)] flex flex-col gap-2";
+  const featureTitleCls = "m-0 text-[15px] font-semibold text-[var(--zui-text)]";
+  const featureDescCls = "m-0 text-[13.5px] leading-[1.55] text-[var(--zui-muted)]";
+  const footerLinkCls =
+    "text-[var(--zui-muted)] no-underline hover:text-[var(--zui-text)]";
+
   return (
-    <div className="zui-home" data-theme={theme}>
-      <style>{`
-        .zui-home {
-          --zui-bg: #09090d;
-          --zui-surface: #111118;
-          --zui-surface-2: #16161f;
-          --zui-stage-bg: #0b0b10;
-          --zui-stage-dot: rgba(255, 255, 255, 0.07);
-          --zui-border: #21212d;
-          --zui-border-strong: #323244;
-          --zui-text: #f4f4f6;
-          --zui-muted: #9696a6;
-          --zui-subtle: #7c7c8e;
-          --zui-accent: #facc15;
-          --zui-accent-ink: #141413;
-          --zui-btn-bg: #14141c;
-          --zui-btn-text: #f4f4f6;
-          --zui-pill-bg: #12121a;
-
-          min-height: 100vh;
-          background-color: var(--zui-bg);
-          color: var(--zui-text);
-          display: flex;
-          flex-direction: column;
-          font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-          transition: background-color 180ms ease, color 180ms ease;
-        }
-
-        .zui-home[data-theme="light"] {
-          --zui-bg: #ffffff;
-          --zui-surface: #f7f6f2;
-          --zui-surface-2: #efede6;
-          --zui-stage-bg: #f3f2ed;
-          --zui-stage-dot: rgba(20, 20, 19, 0.08);
-          --zui-border: #e4e1d8;
-          --zui-border-strong: #c9c5b8;
-          --zui-text: #141413;
-          --zui-muted: #5b5951;
-          --zui-subtle: #7c796e;
-          --zui-accent: #facc15;
-          --zui-accent-ink: #141413;
-          --zui-btn-bg: #ffffff;
-          --zui-btn-text: #141413;
-          --zui-pill-bg: #f4f3ee;
-        }
-
-        /* Top Navigation */
-        .zui-nav {
-          width: 100%;
-          max-width: 1180px;
-          margin: 0 auto;
-          padding: 18px 24px;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 16px;
-        }
-
-        .zui-brand {
-          display: inline-flex;
-          align-items: center;
-          gap: 9px;
-          text-decoration: none;
-          color: var(--zui-text);
-          font-size: 14.5px;
-          font-weight: 600;
-          letter-spacing: -0.015em;
-        }
-
-        .zui-brand-mark {
-          width: 28px;
-          height: 28px;
-          border-radius: 7px;
-          object-fit: cover;
-          display: block;
-          background-color: #000000;
-          border: 1px solid var(--zui-border);
-        }
-
-        .zui-nav-right {
-          display: flex;
-          align-items: center;
-          gap: 18px;
-        }
-
-        .zui-nav-links {
-          display: flex;
-          align-items: center;
-          gap: 20px;
-        }
-
-        .zui-nav-link {
-          font-size: 13px;
-          font-weight: 500;
-          color: var(--zui-muted);
-          text-decoration: none;
-          transition: color 140ms ease;
-        }
-
-        .zui-nav-link:hover {
-          color: var(--zui-text);
-        }
-
-        .zui-theme-btn {
-          width: 34px;
-          height: 34px;
-          border-radius: 9999px;
-          background-color: var(--zui-btn-bg);
-          border: 1px solid var(--zui-border);
-          color: var(--zui-text);
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          transition: border-color 140ms ease, background-color 140ms ease;
-        }
-
-        .zui-theme-btn:hover {
-          border-color: var(--zui-border-strong);
-        }
-
-        .zui-github-btn {
-          height: 34px;
-          padding: 0 12px;
-          border-radius: 9999px;
-          background-color: var(--zui-btn-bg);
-          border: 1px solid var(--zui-border);
-          color: var(--zui-text);
-          font-size: 12.5px;
-          font-weight: 500;
-          text-decoration: none;
-          display: inline-flex;
-          align-items: center;
-          gap: 7px;
-          transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
-            background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
-            transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .zui-github-btn:hover {
-          border-color: var(--zui-border-strong);
-          background-color: var(--zui-pill-bg);
-          transform: translateY(-1px);
-        }
-
-        .zui-nav-cta {
-          height: 34px;
-          padding: 0 15px;
-          border-radius: 9999px;
-          background-color: var(--zui-accent);
-          border: 1px solid #eab308;
-          color: var(--zui-accent-ink);
-          font-size: 12.5px;
-          font-weight: 600;
-          text-decoration: none;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          transition: transform 140ms ease;
-        }
-
-        .zui-nav-cta:hover {
-          transform: translateY(-1px);
-        }
-
-        @media (max-width: 680px) {
-          .zui-nav-links {
-            display: none;
-          }
-        }
-
-        /* Clean Centered Editorial Hero */
-        .zui-hero {
-          width: 100%;
-          max-width: 780px;
-          margin: 0 auto;
-          padding: 92px 24px 76px;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          text-align: center;
-          gap: 22px;
-        }
-
-        .zui-hero-pill {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          padding: 6px 14px;
-          border-radius: 9999px;
-          background-color: var(--zui-pill-bg);
-          border: 1px solid var(--zui-border);
-          font-size: 12px;
-          font-weight: 500;
-          color: var(--zui-muted);
-        }
-
-        .zui-hero-h1 {
-          margin: 0;
-          font-family: "Playfair Display", Georgia, serif;
-          font-weight: 400;
-          font-size: clamp(38px, 5.8vw, 64px);
-          line-height: 1.09;
-          letter-spacing: -0.02em;
-          color: var(--zui-text);
-        }
-
-        .zui-highlight {
-          position: relative;
-          display: inline-block;
-          font-style: italic;
-          color: #141413;
-          padding: 0 10px;
-          z-index: 1;
-        }
-
-        .zui-highlight::before {
-          content: "";
-          position: absolute;
-          left: -2px;
-          right: -2px;
-          top: 12%;
-          bottom: 8%;
-          background-color: #facc15;
-          transform: skewX(-6deg) rotate(-0.6deg);
-          z-index: -1;
-          border-radius: 5px;
-        }
-
-        .zui-hero-sub {
-          margin: 0;
-          max-width: 540px;
-          font-size: 16px;
-          line-height: 1.6;
-          color: var(--zui-muted);
-        }
-
-        .zui-hero-actions {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          justify-content: center;
-          gap: 12px;
-          margin-top: 6px;
-        }
-
-        .zui-btn-primary {
-          height: 40px;
-          padding: 0 20px;
-          border-radius: 9999px;
-          background-color: var(--zui-accent);
-          border: 1px solid #eab308;
-          color: var(--zui-accent-ink);
-          font-size: 13.5px;
-          font-weight: 600;
-          text-decoration: none;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          transition: transform 140ms ease;
-        }
-
-        .zui-btn-primary:hover {
-          transform: translateY(-1px);
-        }
-
-        .zui-btn-secondary {
-          height: 40px;
-          padding: 0 20px;
-          border-radius: 9999px;
-          background-color: var(--zui-btn-bg);
-          border: 1px solid var(--zui-border);
-          color: var(--zui-btn-text);
-          font-size: 13.5px;
-          font-weight: 600;
-          text-decoration: none;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          transition: border-color 140ms ease;
-        }
-
-        .zui-btn-secondary:hover {
-          border-color: var(--zui-border-strong);
-        }
-
-        /* Main Sections Container */
-        .zui-main {
-          width: 100%;
-          max-width: 1180px;
-          margin: 0 auto;
-          padding: 16px 24px 88px;
-          display: flex;
-          flex-direction: column;
-          gap: 72px;
-        }
-
-        .zui-section-header {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: flex-end;
-          justify-content: space-between;
-          gap: 16px;
-          padding-bottom: 18px;
-          border-bottom: 1px solid var(--zui-border);
-        }
-
-        .zui-section-title {
-          margin: 0;
-          font-size: 22px;
-          font-weight: 600;
-          letter-spacing: -0.02em;
-          color: var(--zui-text);
-        }
-
-        .zui-section-subtitle {
-          margin: 6px 0 0;
-          font-size: 13.5px;
-          color: var(--zui-muted);
-        }
-
-        .zui-filter-controls {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          gap: 10px;
-        }
-
-        .zui-tabs {
-          display: inline-flex;
-          padding: 3px;
-          border-radius: 8px;
-          background-color: var(--zui-surface);
-          border: 1px solid var(--zui-border);
-          gap: 2px;
-        }
-
-        .zui-tab-btn {
-          height: 28px;
-          padding: 0 11px;
-          border-radius: 6px;
-          border: none;
-          background: transparent;
-          color: var(--zui-muted);
-          font-size: 12px;
-          font-weight: 500;
-          cursor: pointer;
-        }
-
-        .zui-tab-btn[data-active="true"] {
-          background-color: var(--zui-surface-2);
-          color: var(--zui-text);
-        }
-
-        .zui-search-input {
-          height: 34px;
-          width: 210px;
-          padding: 0 12px;
-          border-radius: 8px;
-          background-color: var(--zui-surface);
-          border: 1px solid var(--zui-border);
-          color: var(--zui-text);
-          font-size: 12.5px;
-          outline: none;
-        }
-
-        .zui-search-input:focus {
-          border-color: var(--zui-border-strong);
-        }
-
-        /* Component Cards */
-        .zui-card {
-          display: flex;
-          flex-direction: column;
-          border-radius: 14px;
-          border: 1px solid var(--zui-border);
-          background-color: var(--zui-surface);
-          overflow: hidden;
-          cursor: pointer;
-          transition: border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
-            transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-            box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .zui-card:hover {
-          border-color: var(--zui-border-strong);
-          transform: translateY(-3px);
-          box-shadow: 0 14px 32px rgba(0, 0, 0, 0.14);
-        }
-
-        .zui-stage-preview {
-          background-color: var(--zui-stage-bg);
-          background-image: radial-gradient(var(--zui-stage-dot) 1px, transparent 1px);
-          background-size: 20px 20px;
-          min-height: 320px;
-          padding: 28px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-
-        .zui-card-body {
-          flex: 1;
-          background-color: var(--zui-surface);
-          border-top: 1px solid var(--zui-border);
-          padding: 18px 20px;
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-          gap: 16px;
-        }
-
-        .zui-card-top {
-          display: flex;
-          align-items: flex-start;
-          justify-content: space-between;
-          gap: 12px;
-        }
-
-        .zui-card-title {
-          font-size: 16px;
-          font-weight: 600;
-          letter-spacing: -0.01em;
-          color: var(--zui-text);
-          text-decoration: none;
-        }
-
-        .zui-card-tag {
-          font-size: 11px;
-          font-weight: 500;
-          padding: 2px 8px;
-          border-radius: 6px;
-          background-color: var(--zui-surface-2);
-          border: 1px solid var(--zui-border);
-          color: var(--zui-muted);
-          white-space: nowrap;
-        }
-
-        .zui-card-desc {
-          margin: 6px 0 0;
-          font-size: 13.5px;
-          line-height: 1.55;
-          color: var(--zui-muted);
-          max-width: 56ch;
-        }
-
-        .zui-card-actions {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          gap: 8px;
-        }
-
-        .zui-btn-card-primary {
-          height: 33px;
-          padding: 0 14px;
-          border-radius: 8px;
-          background-color: var(--zui-accent);
-          border: 1px solid #eab308;
-          color: var(--zui-accent-ink);
-          font-size: 12.5px;
-          font-weight: 600;
-          text-decoration: none;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-        }
-
-        .zui-btn-card-secondary {
-          height: 33px;
-          padding: 0 14px;
-          border-radius: 8px;
-          background-color: var(--zui-btn-bg);
-          border: 1px solid var(--zui-border);
-          color: var(--zui-btn-text);
-          font-size: 12.5px;
-          font-weight: 600;
-          text-decoration: none;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-        }
-
-        .zui-features-grid {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 18px;
-        }
-
-        @media (max-width: 820px) {
-          .zui-features-grid {
-            grid-template-columns: 1fr;
-          }
-        }
-
-        .zui-feature-card {
-          padding: 22px;
-          border-radius: 12px;
-          background-color: var(--zui-surface);
-          border: 1px solid var(--zui-border);
-          display: flex;
-          flex-direction: column;
-          gap: 8px;
-        }
-
-        .zui-feature-title {
-          margin: 0;
-          font-size: 15px;
-          font-weight: 600;
-          color: var(--zui-text);
-        }
-
-        .zui-feature-desc {
-          margin: 0;
-          font-size: 13.5px;
-          line-height: 1.55;
-          color: var(--zui-muted);
-        }
-
-        .zui-docs-box {
-          padding: 24px;
-          border-radius: 14px;
-          background-color: var(--zui-surface);
-          border: 1px solid var(--zui-border);
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          justify-content: space-between;
-          gap: 20px;
-        }
-
-        .zui-footer {
-          border-top: 1px solid var(--zui-border);
-          padding: 28px 24px;
-        }
-
-        .zui-footer-inner {
-          max-width: 1180px;
-          margin: 0 auto;
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          justify-content: space-between;
-          gap: 16px;
-          font-size: 13px;
-          color: var(--zui-subtle);
-        }
-
-        .zui-footer-links {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 18px;
-        }
-
-        .zui-footer-link {
-          color: var(--zui-muted);
-          text-decoration: none;
-        }
-
-        .zui-footer-link:hover {
-          color: var(--zui-text);
-        }
-      `}</style>
-
+    <div
+      className="zui-home min-h-screen bg-[var(--zui-bg)] text-[var(--zui-text)] flex flex-col font-sans transition-[background-color,color] duration-[180ms] ease-in-out"
+      data-theme={theme}
+    >
       {/* TOP NAVIGATION */}
-      <header className="zui-nav">
-        <Link href="/" className="zui-brand">
+      <header className="w-full max-w-[1180px] mx-auto px-6 py-[18px] flex items-center justify-between gap-4">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-[9px] no-underline text-[var(--zui-text)] text-[14.5px] font-semibold tracking-[-0.015em]"
+        >
           <img
             src="/logo.jpg"
             alt="Zombie UI logo"
-            width={28}
-            height={28}
-            className="zui-brand-mark"
+            width={38}
+            height={38}
+            className="w-[38px] h-[38px] rounded-[9px] object-cover block bg-white [image-rendering:pixelated] border border-[var(--zui-border)]"
           />
           <span>Zombie UI</span>
         </Link>
 
-        <div className="zui-nav-right">
-          <nav className="zui-nav-links" aria-label="Primary">
-            <Link href="/playground/silk-designs-card" className="zui-nav-link">
+        <div className="flex items-center gap-[18px]">
+          <nav className="hidden sm:flex items-center gap-5" aria-label="Primary">
+            <Link href="/playground/silk-designs-card" className={navLinkCls}>
               Components
             </Link>
-            <a href="#features" className="zui-nav-link">
+            <a href="#features" className={navLinkCls}>
               Features
             </a>
-            <Link href="/introduction" className="zui-nav-link">
+            <Link href="/introduction" className={navLinkCls}>
               About
             </Link>
-            <Link href="/docs/react" className="zui-nav-link">
+            <Link href="/docs/react" className={navLinkCls}>
               Docs
             </Link>
           </nav>
@@ -772,15 +410,7 @@ export function CatalogClient() {
           {statusMsg && (
             <span
               role="status"
-              style={{
-                fontSize: 12,
-                color: "#141413",
-                backgroundColor: "#facc15",
-                border: "1px solid #eab308",
-                borderRadius: 999,
-                padding: "4px 10px",
-                fontWeight: 600,
-              }}
+              className="text-[12px] text-[#141413] bg-[#facc15] border border-[#eab308] rounded-full px-2.5 py-1 font-semibold"
             >
               {statusMsg}
             </span>
@@ -790,7 +420,7 @@ export function CatalogClient() {
             href={GITHUB_REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="zui-github-btn"
+            className="h-[34px] px-3 rounded-full bg-[var(--zui-btn-bg)] border border-[var(--zui-border)] text-[var(--zui-text)] text-[12.5px] font-medium no-underline inline-flex items-center gap-[7px] transition-[border-color,background-color,transform] duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[var(--zui-border-strong)] hover:bg-[var(--zui-pill-bg)] hover:-translate-y-px"
             aria-label="View Zombie UI on GitHub"
             data-track="github_click"
           >
@@ -806,7 +436,7 @@ export function CatalogClient() {
 
           <button
             type="button"
-            className="zui-theme-btn"
+            className="w-[34px] h-[34px] rounded-full bg-[var(--zui-btn-bg)] border border-[var(--zui-border)] text-[var(--zui-text)] inline-flex items-center justify-center cursor-pointer transition-[border-color,background-color] duration-150 hover:border-[var(--zui-border-strong)]"
             onClick={toggleTheme}
             aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
             title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
@@ -837,7 +467,7 @@ export function CatalogClient() {
 
           <Link
             href="/playground/silk-designs-card"
-            className="zui-nav-cta"
+            className="zui-nav-cta h-[34px] px-[15px] rounded-full bg-[var(--zui-accent)] border border-[#eab308] text-[var(--zui-accent-ink)] text-[12.5px] font-semibold no-underline inline-flex items-center justify-center transition-transform duration-150 hover:-translate-y-px"
             data-track="cta_get_started"
           >
             Get started
@@ -845,54 +475,215 @@ export function CatalogClient() {
         </div>
       </header>
 
-      {/* CLEAN CENTERED EDITORIAL HERO */}
-      <section className="zui-hero" aria-label="Zombie UI introduction"> 
-        <h1 className="zui-hero-h1">
-          Build{" "}
-          <span className="zui-highlight">interactive UI</span> for React &amp; Figma Make
-        </h1>
+      {/* LEFT-ALIGNED EDITORIAL HERO + PURE HTML BARCODE GRAPHIC */}
+      <section
+        className="w-full pt-[72px] pb-9 flex flex-col items-stretch overflow-hidden"
+        aria-label="Zombie UI introduction"
+      >
+        <div className="w-full max-w-[1180px] mx-auto px-6 pb-12 flex flex-col items-start text-left gap-5">
+          <h1 className="m-0 font-heading font-semibold text-[clamp(38px,5.8vw,64px)] leading-[1.09] tracking-[-0.025em] text-[var(--zui-text)]">
+            Build{" "}
+            Interactive UI 
+            <br />
+            for React &amp; Figma Make.
+          </h1>
 
-        <p className="zui-hero-sub">
-          Design engineer tools and frontend developer components for Figma to
-          React, HTML to Figma Make, and modern design systems—zero dependencies
-          with live WebGL shaders and 1-click export.
-        </p>
+          <p className="m-0 max-w-[540px] text-[16px] leading-[1.6] text-[var(--zui-muted)]">
+            Design engineer tools and frontend developer components for Figma to
+            React
+          </p>
 
-        <div className="zui-hero-actions">
-          <a
-            href="#components"
-            className="zui-btn-primary"
-            data-track="hero_browse_components"
+          <div className="flex flex-wrap items-center justify-start gap-3 mt-1.5">
+            <a
+              href="#components"
+              className="zui-btn-primary h-10 px-5 rounded-full bg-[var(--zui-accent)] border border-[#eab308] text-[var(--zui-accent-ink)] text-[13.5px] font-semibold no-underline inline-flex items-center justify-center cursor-pointer transition-transform duration-150 hover:-translate-y-px"
+              data-track="hero_browse_components"
+            >
+              Browse components
+            </a>
+            <Link
+              href="/playground/silk-designs-card"
+              className="zui-btn-secondary h-10 px-5 rounded-full bg-[var(--zui-btn-bg)] border border-[var(--zui-border)] text-[var(--zui-btn-text)] text-[13.5px] font-semibold no-underline inline-flex items-center justify-center cursor-pointer transition-colors duration-150 hover:border-[var(--zui-border-strong)]"
+              data-track="hero_open_playground"
+            >
+              Open playground
+            </Link>
+          </div>
+        </div>
+
+        {/* Pure HTML architectural vertical bars (full width + windsurf hover wave) */}
+        <div
+          className="w-full max-w-none border-t border-[var(--zui-border)] pt-2 flex flex-col gap-[3px] select-none"
+          aria-hidden="true"
+        >
+          {/* Top Row */}
+          <div
+            className="w-full flex items-stretch justify-between h-[84px] md:h-[122px] gap-1"
+            onMouseLeave={() => setHoveredTopBar(null)}
           >
-            Browse components
-          </a>
-          <Link
-            href="/playground/silk-designs-card"
-            className="zui-btn-secondary"
-            data-track="hero_open_playground"
+            {HERO_TOP_BARS_A.map((bar, idx) =>
+              bar.accent ? (
+                <Link
+                  key={`top-a-${idx}`}
+                  href="/playground/paper-burn"
+                  className="zui-flip-slot"
+                  tabIndex={-1}
+                  data-track="hero_bars_paper_burn"
+                  onMouseEnter={() => setHoveredTopBar(idx)}
+                >
+                  <span className="zui-flip-inner">
+                    <span className="zui-flip-front" />
+                    <span className="zui-flip-back">
+                      <span className="font-mono text-[9px] font-bold tracking-[0.06em] uppercase opacity-70 whitespace-nowrap">
+                        WebGL Shaders
+                      </span>
+                      <span className="text-[11px] md:text-[13px] font-bold leading-[1.2] tracking-[-0.015em] whitespace-nowrap">
+                        Paper Burn &amp; Heat
+                      </span>
+                      <span className="hidden md:block text-[10.5px] leading-[1.35] font-medium opacity-85 max-w-[204px]">
+                        Hold-to-burn ash &amp; thermal refraction shaders.
+                      </span>
+                      <span className="font-mono text-[9.5px] font-bold tracking-[0.03em] uppercase whitespace-nowrap">
+                        Try Paper Burn &rarr;
+                      </span>
+                    </span>
+                  </span>
+                </Link>
+              ) : (
+                <span
+                  key={`top-a-${idx}`}
+                  onMouseEnter={() => setHoveredTopBar(idx)}
+                  className={[
+                    "zui-bar",
+                    bar.slant === "left" ? "zui-bar-slant-left" : "",
+                    bar.hideSm ? "zui-bar-hide-sm" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                  style={getWindsurfBarStyle(bar, idx, hoveredTopBar)}
+                />
+              )
+            )}
+
+            <Link
+              href="/playground/silk-designs-card"
+              className="zui-flip-slot"
+              tabIndex={-1}
+              data-track="hero_bars_block"
+              onMouseEnter={() => setHoveredTopBar(HERO_TOP_BARS_A.length)}
+            >
+              <span className="zui-flip-inner">
+                <span className="zui-flip-front" />
+                <span className="zui-flip-back">
+                  <span className="font-mono text-[9px] font-bold tracking-[0.06em] uppercase opacity-70 whitespace-nowrap">
+                    Zombie UI · MIT
+                  </span>
+                  <span className="text-[11px] md:text-[13px] font-bold leading-[1.2] tracking-[-0.015em] whitespace-nowrap">
+                    5 Live Shaders &amp; SVG
+                  </span>
+                  <span className="hidden md:block text-[10.5px] leading-[1.35] font-medium opacity-85 max-w-[204px]">
+                    Zero-dependency TSX &amp; standalone HTML .md for Figma Make.
+                  </span>
+                  <span className="font-mono text-[9.5px] font-bold tracking-[0.03em] uppercase whitespace-nowrap">
+                    Open Playground &rarr;
+                  </span>
+                </span>
+              </span>
+            </Link>
+
+            {HERO_TOP_BARS_B.map((bar, idx) => {
+              const globalIdx = HERO_TOP_BARS_A.length + 1 + idx;
+              return (
+                <span
+                  key={`top-b-${idx}`}
+                  onMouseEnter={() => setHoveredTopBar(globalIdx)}
+                  className={["zui-bar", bar.hideSm ? "zui-bar-hide-sm" : ""]
+                    .filter(Boolean)
+                    .join(" ")}
+                  style={getWindsurfBarStyle(bar, globalIdx, hoveredTopBar)}
+                />
+              );
+            })}
+          </div>
+
+          {/* Bottom Row */}
+          <div
+            className="w-full flex items-stretch justify-between h-[84px] md:h-[122px] gap-1"
+            onMouseLeave={() => setHoveredBotBar(null)}
           >
-            Open playground
-          </Link>
+            {HERO_BOT_BARS.map((bar, idx) =>
+              bar.accent ? (
+                <Link
+                  key={`bot-${idx}`}
+                  href="/docs/figma-make"
+                  className="zui-flip-slot"
+                  tabIndex={-1}
+                  data-track="hero_bars_figma_block"
+                  onMouseEnter={() => setHoveredBotBar(idx)}
+                >
+                  <span className="zui-flip-inner">
+                    <span className="zui-flip-front" />
+                    <span className="zui-flip-back">
+                      <span className="font-mono text-[9px] font-bold tracking-[0.06em] uppercase opacity-70 whitespace-nowrap">
+                        Figma &amp; Make
+                      </span>
+                      <span className="text-[11px] md:text-[13px] font-bold leading-[1.2] tracking-[-0.015em] whitespace-nowrap">
+                        1-Click Export
+                      </span>
+                      <span className="hidden md:block text-[10.5px] leading-[1.35] font-medium opacity-85 max-w-[204px]">
+                        Copy editable SVG layers, PNGs, or HTML .md specs.
+                      </span>
+                      <span className="font-mono text-[9.5px] font-bold tracking-[0.03em] uppercase whitespace-nowrap">
+                        Read Docs &rarr;
+                      </span>
+                    </span>
+                  </span>
+                </Link>
+              ) : (
+                <span
+                  key={`bot-${idx}`}
+                  onMouseEnter={() => setHoveredBotBar(idx)}
+                  className={[
+                    "zui-bar",
+                    bar.slant === "right" ? "zui-bar-slant-right" : "",
+                    bar.hideSm ? "zui-bar-hide-sm" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                  style={getWindsurfBarStyle(bar, idx, hoveredBotBar)}
+                />
+              )
+            )}
+          </div>
         </div>
       </section>
 
-      {/* INTERACTIVE COMPONENT CATALOG & DOCS */}
-      <main className="zui-main">
+      {/* INTERACTIVE COMPONENT CATALOG & DOCS (HUD TECH GRID CONTAINER) */}
+      <div className="zui-hud-band">
+        <div className="w-full max-w-[1292px] mx-auto grid grid-cols-1 md:grid-cols-[56px_minmax(0,1fr)_56px] items-stretch">
+          <div className="zui-hud-rail hidden md:block" aria-hidden="true" />
+          <main className="relative w-full max-w-[1180px] mx-auto px-7 pt-12 pb-[88px] flex flex-col gap-[72px]">
         <section id="components" aria-label="Interactive components">
-          <div className="zui-section-header">
+          <div className="flex flex-wrap items-end justify-between gap-4 pb-[18px] border-b border-[var(--zui-border)]">
             <div>
-              <h2 className="zui-section-title">Components</h2>
-              <p className="zui-section-subtitle">
+              <h2 className="m-0 text-[22px] font-semibold tracking-[-0.02em] text-[var(--zui-text)]">
+                Components
+              </h2>
+              <p className="mt-1.5 mb-0 text-[13.5px] text-[var(--zui-muted)]">
                 Every preview below is live. Click any card to open its
                 playground and export for React or Figma Make.
               </p>
             </div>
 
-            <div className="zui-filter-controls">
-              <div className="zui-tabs" role="tablist" aria-label="Filter by type">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div
+                className="inline-flex p-[3px] rounded-[8px] bg-[var(--zui-surface)] border border-[var(--zui-border)] gap-[2px]"
+                role="tablist"
+                aria-label="Filter by type"
+              >
                 {(
                   [
-                    { id: "all", label: "All (5)" },
+                    { id: "all", label: "All (6)" },
                     { id: "shader", label: "Shaders & Canvas" },
                     { id: "button", label: "Interactive Buttons" },
                   ] as const
@@ -902,8 +693,11 @@ export function CatalogClient() {
                     type="button"
                     role="tab"
                     aria-selected={categoryFilter === tab.id}
-                    className="zui-tab-btn"
-                    data-active={categoryFilter === tab.id}
+                    className={`h-7 px-[11px] rounded-[6px] border-0 text-[12px] font-medium cursor-pointer ${
+                      categoryFilter === tab.id
+                        ? "bg-[var(--zui-surface-2)] text-[var(--zui-text)]"
+                        : "bg-transparent text-[var(--zui-muted)]"
+                    }`}
                     onClick={() => setCategoryFilter(tab.id)}
                   >
                     {tab.label}
@@ -913,7 +707,7 @@ export function CatalogClient() {
 
               <input
                 type="search"
-                className="zui-search-input"
+                className="h-[34px] w-[210px] px-3 rounded-[8px] bg-[var(--zui-surface)] border border-[var(--zui-border)] text-[var(--zui-text)] text-[12.5px] outline-none focus:border-[var(--zui-border-strong)]"
                 placeholder="Filter components..."
                 aria-label="Filter components"
                 value={searchQuery}
@@ -923,27 +717,14 @@ export function CatalogClient() {
           </div>
 
           {visibleCount === 0 ? (
-            <div
-              style={{
-                marginTop: 24,
-                padding: "40px 24px",
-                borderRadius: 12,
-                backgroundColor: "var(--zui-surface)",
-                border: "1px solid var(--zui-border)",
-                textAlign: "center",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: 12,
-              }}
-            >
-              <p style={{ margin: 0, fontSize: 14.5, color: "var(--zui-text)" }}>
+            <div className="mt-6 px-6 py-10 rounded-[12px] bg-[var(--zui-surface)] border border-[var(--zui-border)] text-center flex flex-col items-center gap-3">
+              <p className="m-0 text-[14.5px] text-[var(--zui-text)]">
                 No components match &ldquo;{searchQuery}&rdquo; in this
                 category.
               </p>
               <button
                 type="button"
-                className="zui-btn-card-secondary"
+                className={cardSecondaryBtnCls}
                 onClick={() => {
                   setSearchQuery("");
                   setCategoryFilter("all");
@@ -953,49 +734,112 @@ export function CatalogClient() {
               </button>
             </div>
           ) : (
-            <div className="catalog-grid" style={{ marginTop: 24 }}>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-6">
+              {/* 0. CARD REVEAL */}
+              {showCardReveal && (
+                <article
+                  className={cardCls}
+                  onClick={() =>
+                    handleOpenPlayground("/playground/card-reveal")
+                  }
+                >
+                  <div
+                    className={`${stageCls} !p-0`}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <CardReveal compact height={320} />
+                  </div>
+
+                  <div className={cardBodyCls}>
+                    <div>
+                      <div className={cardTopCls}>
+                        <Link
+                          href="/playground/card-reveal"
+                          className={cardTitleCls}
+                        >
+                          Card Reveal
+                        </Link>
+                        <span className={cardTagCls}>
+                          Grid Parallax + Clip-Path
+                        </span>
+                      </div>
+                      <p className={cardDescCls}>
+                        Dark studio grid with drifting Stoic tags, pointer
+                        parallax, 4 corner registration marks, and click-to-reveal
+                        clip-path photo opening.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link
+                        href="/playground/card-reveal"
+                        className={cardPrimaryBtnCls}
+                      >
+                        Open playground
+                      </Link>
+                      <button
+                        type="button"
+                        className={cardSecondaryBtnCls}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleCopySnippet(
+                            buildCardRevealUsageSnippet(
+                              DEFAULT_CARD_REVEAL_CONFIG
+                            ),
+                            "card-reveal",
+                            "CardReveal"
+                          );
+                        }}
+                      >
+                        {copiedId === "card-reveal" ? "Copied" : "Copy JSX"}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              )}
+
               {/* 1. SILK DESIGNS CARD */}
               {showSilkCard && (
                 <article
-                  className="zui-card"
+                  className={cardCls}
                   onClick={() =>
                     handleOpenPlayground("/playground/silk-designs-card")
                   }
                 >
-                  <div className="zui-stage-preview">
+                  <div className={stageCls}>
                     <SilkDesignsCard showControls={false} cardOnly />
                   </div>
 
-                  <div className="zui-card-body">
+                  <div className={cardBodyCls}>
                     <div>
-                      <div className="zui-card-top">
+                      <div className={cardTopCls}>
                         <Link
                           href="/playground/silk-designs-card"
-                          className="zui-card-title"
+                          className={cardTitleCls}
                         >
                           Silk Designs Card
                         </Link>
-                        <span className="zui-card-tag">
+                        <span className={cardTagCls}>
                           WebGL Fragment + SVG
                         </span>
                       </div>
-                      <p className="zui-card-desc">
+                      <p className={cardDescCls}>
                         300×300 square card with domain-warped fBm 3D silk folds,
                         pointer-tracked specular &amp; rim lighting, curved SVG
                         cream tab, and 3D perspective tilt.
                       </p>
                     </div>
 
-                    <div className="zui-card-actions">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Link
                         href="/playground/silk-designs-card"
-                        className="zui-btn-card-primary"
+                        className={cardPrimaryBtnCls}
                       >
                         Open playground
                       </Link>
                       <button
                         type="button"
-                        className="zui-btn-card-secondary"
+                        className={cardSecondaryBtnCls}
                         onClick={(e) => {
                           e.stopPropagation();
                           handleCopySnippet(
@@ -1017,45 +861,45 @@ export function CatalogClient() {
               {/* 2. GROWTH POSTER */}
               {showGrowthPoster && (
                 <article
-                  className="zui-card"
+                  className={cardCls}
                   onClick={() =>
                     handleOpenPlayground("/playground/growth-poster")
                   }
                 >
-                  <div className="zui-stage-preview">
+                  <div className={stageCls}>
                     <GrowthPoster maxWidth={230} />
                   </div>
 
-                  <div className="zui-card-body">
+                  <div className={cardBodyCls}>
                     <div>
-                      <div className="zui-card-top">
+                      <div className={cardTopCls}>
                         <Link
                           href="/playground/growth-poster"
-                          className="zui-card-title"
+                          className={cardTitleCls}
                         >
                           Growth Poster
                         </Link>
-                        <span className="zui-card-tag">
+                        <span className={cardTagCls}>
                           2D Canvas + Editorial Type
                         </span>
                       </div>
-                      <p className="zui-card-desc">
+                      <p className={cardDescCls}>
                         Customizable &ldquo;Change is inevitable — Growth is
                         optional.&rdquo; diagonal gradient-band poster with
                         softness, film grain, theme modes, and PNG export.
                       </p>
                     </div>
 
-                    <div className="zui-card-actions">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Link
                         href="/playground/growth-poster"
-                        className="zui-btn-card-primary"
+                        className={cardPrimaryBtnCls}
                       >
                         Open playground
                       </Link>
                       <button
                         type="button"
-                        className="zui-btn-card-secondary"
+                        className={cardSecondaryBtnCls}
                         onClick={(e) => {
                           e.stopPropagation();
                           handleCopySnippet(
@@ -1079,43 +923,43 @@ export function CatalogClient() {
               {/* 3. PAPER BURN BUTTON */}
               {showPaperBurn && (
                 <article
-                  className="zui-card"
+                  className={cardCls}
                   onClick={() => handleOpenPlayground("/playground/paper-burn")}
                 >
-                  <div className="zui-stage-preview">
+                  <div className={stageCls}>
                     <PaperBurn size="md" />
                   </div>
 
-                  <div className="zui-card-body">
+                  <div className={cardBodyCls}>
                     <div>
-                      <div className="zui-card-top">
+                      <div className={cardTopCls}>
                         <Link
                           href="/playground/paper-burn"
-                          className="zui-card-title"
+                          className={cardTitleCls}
                         >
                           Paper Burn Button
                         </Link>
-                        <span className="zui-card-tag">
+                        <span className={cardTagCls}>
                           WebGL Combustion + Ashes
                         </span>
                       </div>
-                      <p className="zui-card-desc">
+                      <p className={cardDescCls}>
                         Press-and-hold button that ignites from your pointer
                         with glowing embers, charred carbon edges, random flying
                         ashes, and a built-in Restore action.
                       </p>
                     </div>
 
-                    <div className="zui-card-actions">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Link
                         href="/playground/paper-burn"
-                        className="zui-btn-card-primary"
+                        className={cardPrimaryBtnCls}
                       >
                         Open playground
                       </Link>
                       <button
                         type="button"
-                        className="zui-btn-card-secondary"
+                        className={cardSecondaryBtnCls}
                         onClick={(e) => {
                           e.stopPropagation();
                           handleCopySnippet(
@@ -1135,45 +979,45 @@ export function CatalogClient() {
               {/* 4. PIXEL PROMPT BUTTON */}
               {showPixelPrompt && (
                 <article
-                  className="zui-card"
+                  className={cardCls}
                   onClick={() =>
                     handleOpenPlayground("/playground/pixel-prompt-button")
                   }
                 >
-                  <div className="zui-stage-preview">
+                  <div className={stageCls}>
                     <PixelPromptButton size="md" />
                   </div>
 
-                  <div className="zui-card-body">
+                  <div className={cardBodyCls}>
                     <div>
-                      <div className="zui-card-top">
+                      <div className={cardTopCls}>
                         <Link
                           href="/playground/pixel-prompt-button"
-                          className="zui-card-title"
+                          className={cardTitleCls}
                         >
                           Pixel Prompt Button
                         </Link>
-                        <span className="zui-card-tag">
+                        <span className={cardTagCls}>
                           Interactive SVG Mosaic
                         </span>
                       </div>
-                      <p className="zui-card-desc">
+                      <p className={cardDescCls}>
                         Animated SVG pixel mosaic pill with cursor-reactive
                         color ripples, customizable grid density, and one-click
                         Figma vector SVG copy.
                       </p>
                     </div>
 
-                    <div className="zui-card-actions">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Link
                         href="/playground/pixel-prompt-button"
-                        className="zui-btn-card-primary"
+                        className={cardPrimaryBtnCls}
                       >
                         Open playground
                       </Link>
                       <button
                         type="button"
-                        className="zui-btn-card-secondary"
+                        className={cardSecondaryBtnCls}
                         onClick={(e) => {
                           e.stopPropagation();
                           handleCopySnippet(
@@ -1195,55 +1039,47 @@ export function CatalogClient() {
               {/* 5. HEAT DISTORTION */}
               {showHeatDistortion && (
                 <article
-                  className="zui-card"
+                  className={cardCls}
                   onClick={() =>
                     handleOpenPlayground("/playground/heat-distortion")
                   }
                 >
-                  <div className="zui-stage-preview">
-                    <div
-                      style={{
-                        width: 224,
-                        height: 224,
-                        borderRadius: 10,
-                        overflow: "hidden",
-                        border: "1px solid var(--zui-border)",
-                      }}
-                    >
-                      <HeatDistortion resolution={512} />
+                  <div className={stageCls}>
+                    <div className="w-[224px] h-[224px] rounded-[10px] overflow-hidden border border-[var(--zui-border)]">
+                      <HeatDistortion resolution={256} />
                     </div>
                   </div>
 
-                  <div className="zui-card-body">
+                  <div className={cardBodyCls}>
                     <div>
-                      <div className="zui-card-top">
+                      <div className={cardTopCls}>
                         <Link
                           href="/playground/heat-distortion"
-                          className="zui-card-title"
+                          className={cardTitleCls}
                         >
                           Heat Distortion Studio
                         </Link>
-                        <span className="zui-card-tag">
+                        <span className={cardTagCls}>
                           WebGL Refraction Shader
                         </span>
                       </div>
-                      <p className="zui-card-desc">
+                      <p className={cardDescCls}>
                         Real-time WebGL thermal shimmer and chromatic aberration
                         shader for custom typography or uploaded images with PNG
                         export for Figma.
                       </p>
                     </div>
 
-                    <div className="zui-card-actions">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Link
                         href="/playground/heat-distortion"
-                        className="zui-btn-card-primary"
+                        className={cardPrimaryBtnCls}
                       >
                         Open playground
                       </Link>
                       <button
                         type="button"
-                        className="zui-btn-card-secondary"
+                        className={cardSecondaryBtnCls}
                         onClick={(e) => {
                           e.stopPropagation();
                           handleCopySnippet(
@@ -1265,25 +1101,25 @@ export function CatalogClient() {
 
         {/* FEATURES SECTION */}
         <section id="features" aria-label="Features">
-          <div className="zui-features-grid">
-            <div className="zui-feature-card">
-              <h3 className="zui-feature-title">Zero package lock-in</h3>
-              <p className="zui-feature-desc">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-[18px]">
+            <div className={featureCardCls}>
+              <h3 className={featureTitleCls}>Zero package lock-in</h3>
+              <p className={featureDescCls}>
                 Every component is a single self-contained TSX file powered by
                 native WebGL1, 2D Canvas, or SVG. Copy it once and customize
                 every line.
               </p>
             </div>
-            <div className="zui-feature-card">
-              <h3 className="zui-feature-title">Live studio props</h3>
-              <p className="zui-feature-desc">
+            <div className={featureCardCls}>
+              <h3 className={featureTitleCls}>Live studio props</h3>
+              <p className={featureDescCls}>
                 Dial in shader relief, grain, ember colors, and motion speed in
                 the playground, then copy the generated JSX props directly.
               </p>
             </div>
-            <div className="zui-feature-card">
-              <h3 className="zui-feature-title">Figma-ready exports</h3>
-              <p className="zui-feature-desc">
+            <div className={featureCardCls}>
+              <h3 className={featureTitleCls}>Figma-ready exports</h3>
+              <p className={featureDescCls}>
                 Export editable SVG vectors or high-resolution PNG snapshots
                 straight to your clipboard and paste them onto your Figma
                 canvas.
@@ -1294,12 +1130,12 @@ export function CatalogClient() {
 
         {/* DOCS / QUICK START & GEO FAQ SECTION */}
         <section id="docs" aria-label="Quick start and FAQ">
-          <div className="zui-docs-box">
-            <div style={{ maxWidth: 620 }}>
-              <h2 className="zui-section-title" style={{ fontSize: 19 }}>
+          <div className="p-6 rounded-[14px] bg-[var(--zui-surface)] border border-[var(--zui-border)] flex flex-wrap items-center justify-between gap-5">
+            <div className="max-w-[620px]">
+              <h2 className="m-0 text-[19px] font-semibold tracking-[-0.02em] text-[var(--zui-text)]">
                 Built for Figma to React &amp; design engineer workflows
               </h2>
-              <p className="zui-section-subtitle" style={{ marginTop: 6 }}>
+              <p className="mt-1.5 mb-0 text-[13.5px] text-[var(--zui-muted)]">
                 Open any component playground to inspect its full TSX source,
                 tune live WebGL or SVG props, and export UI components for Figma
                 design systems or Figma Make.
@@ -1307,37 +1143,35 @@ export function CatalogClient() {
             </div>
             <Link
               href="/docs"
-              className="zui-btn-card-primary"
-              style={{ height: 38, padding: "0 18px" }}
+              className={`${cardPrimaryBtnCls} !h-[38px] !px-[18px]`}
             >
               Open documentation
             </Link>
           </div>
 
           <div
-            className="zui-features-grid"
-            style={{ marginTop: 18 }}
+            className="grid grid-cols-1 md:grid-cols-3 gap-[18px] mt-[18px]"
             aria-label="Frequently asked questions"
           >
-            <div className="zui-feature-card">
-              <h3 className="zui-feature-title">
+            <div className={featureCardCls}>
+              <h3 className={featureTitleCls}>
                 React &amp; HTML to Figma Make
               </h3>
-              <p className="zui-feature-desc">
+              <p className={featureDescCls}>
                 Drop self-contained TSX into React and Next.js apps, or export
                 compact HTML Markdown files directly for Figma Make.
               </p>
             </div>
-            <div className="zui-feature-card">
-              <h3 className="zui-feature-title">UI components for Figma</h3>
-              <p className="zui-feature-desc">
+            <div className={featureCardCls}>
+              <h3 className={featureTitleCls}>UI components for Figma</h3>
+              <p className={featureDescCls}>
                 Paste editable SVG vector layers and crisp high-res PNG snapshots
                 directly into your Figma design system canvas.
               </p>
             </div>
-            <div className="zui-feature-card">
-              <h3 className="zui-feature-title">Design engineer tools</h3>
-              <p className="zui-feature-desc">
+            <div className={featureCardCls}>
+              <h3 className={featureTitleCls}>Design engineer tools</h3>
+              <p className={featureDescCls}>
                 Customize real-time WebGL shaders, FBM noise, grain, and 3D tilt
                 physics interactively before shipping to production.
               </p>
@@ -1345,55 +1179,61 @@ export function CatalogClient() {
           </div>
         </section>
       </main>
+          <div className="zui-hud-rail hidden md:block" aria-hidden="true" />
+        </div>
+      </div>
 
-      <footer className="zui-footer">
-        <div className="zui-footer-inner">
+      <footer className="border-t border-[var(--zui-border)] px-6 py-7">
+        <div className="max-w-[1180px] mx-auto flex flex-wrap items-center justify-between gap-4 text-[13px] text-[var(--zui-subtle)]">
           <span>Zombie UI — MIT License</span>
-          <div className="zui-footer-links">
-            <Link href="/introduction" className="zui-footer-link">
+          <div className="flex flex-wrap gap-[18px]">
+            <Link href="/introduction" className={footerLinkCls}>
               Introduction
             </Link>
-            <Link href="/docs/react" className="zui-footer-link">
+            <Link href="/docs/react" className={footerLinkCls}>
               React Docs
             </Link>
-            <Link href="/docs/figma-make" className="zui-footer-link">
+            <Link href="/docs/figma-make" className={footerLinkCls}>
               Figma Make Docs
+            </Link>
+            <Link href="/playground/card-reveal" className={footerLinkCls}>
+              Card Reveal
             </Link>
             <Link
               href="/playground/silk-designs-card"
-              className="zui-footer-link"
+              className={footerLinkCls}
             >
               Silk Designs Card
             </Link>
-            <Link href="/playground/growth-poster" className="zui-footer-link">
+            <Link href="/playground/growth-poster" className={footerLinkCls}>
               Growth Poster
             </Link>
-            <Link href="/playground/paper-burn" className="zui-footer-link">
+            <Link href="/playground/paper-burn" className={footerLinkCls}>
               Paper Burn
             </Link>
             <Link
               href="/playground/pixel-prompt-button"
-              className="zui-footer-link"
+              className={footerLinkCls}
             >
               Pixel Prompt Button
             </Link>
             <Link
               href="/playground/heat-distortion"
-              className="zui-footer-link"
+              className={footerLinkCls}
             >
               Heat Distortion
             </Link>
-            <a href="/sitemap.xml" className="zui-footer-link">
+            <a href="/sitemap.xml" className={footerLinkCls}>
               Sitemap
             </a>
-            <a href="/llms.txt" className="zui-footer-link">
+            <a href="/llms.txt" className={footerLinkCls}>
               llms.txt
             </a>
             <a
               href={GITHUB_REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="zui-footer-link"
+              className={footerLinkCls}
             >
               GitHub
             </a>

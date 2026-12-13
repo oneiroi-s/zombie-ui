@@ -84,7 +84,7 @@ export function createPageMetadata({
           url: `${SITE_URL}/logo.jpg`,
           width: 1024,
           height: 1024,
-          alt: `${SITE_NAME} — Interactive React & Figma UI Components`,
+          alt: `${SITE_NAME} — Interactive UI for React & Figma Make`,
         },
       ],
     },

@@ -628,10 +628,21 @@ export const SilkDesignsCard = forwardRef<
     const uGrain = gl.getUniformLocation(program, "u_grain");
 
     let rafId = 0;
+    let isVisible = true;
+    let isDisposed = false;
     let simTime = 1.85;
     let lastTs = performance.now();
 
+    const scheduleNext = () => {
+      if (isDisposed || reducedMotionRef.current || !isVisible || document.hidden || rafId) {
+        return;
+      }
+      rafId = requestAnimationFrame(renderFrame);
+    };
+
     const renderFrame = (now: number) => {
+      rafId = 0;
+      if (isDisposed) return;
       const dt = Math.min(0.05, (now - lastTs) / 1000);
       lastTs = now;
 
@@ -680,15 +691,48 @@ export const SilkDesignsCard = forwardRef<
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-      if (!isReduced) {
-        rafId = requestAnimationFrame(renderFrame);
-      }
+      scheduleNext();
     };
 
-    rafId = requestAnimationFrame(renderFrame);
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              isVisible = Boolean(entries[0]?.isIntersecting);
+              if (isVisible) {
+                lastTs = performance.now();
+                scheduleNext();
+              } else if (rafId) {
+                cancelAnimationFrame(rafId);
+                rafId = 0;
+              }
+            },
+            { rootMargin: "120px" }
+          )
+        : null;
+
+    io?.observe(canvas);
+
+    const handleVis = () => {
+      if (document.hidden) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else {
+        lastTs = performance.now();
+        scheduleNext();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVis);
+
+    renderFrame(performance.now());
 
     return () => {
-      cancelAnimationFrame(rafId);
+      isDisposed = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", handleVis);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
       gl.deleteShader(vs);

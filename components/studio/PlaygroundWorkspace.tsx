@@ -76,6 +76,24 @@ interface ComponentDocsMeta {
 }
 
 const COMPONENT_DOCS_META: Record<string, ComponentDocsMeta> = {
+  "/playground/card-reveal": {
+    title: "Card Reveal",
+    description:
+      "Dark studio grid hero with 16 drifting Stoic tags, pointer parallax, 4 corner registration marks, and a clip-path photo reveal card.",
+    importLine: 'import { CardReveal } from "@/components/ui/card-reveal"',
+    componentName: "CardReveal",
+    filePath: "components/ui/card-reveal.tsx",
+    howItWorks:
+      "Draws a CSS linear-gradient grid aligned to the central card (--cw × --ch), animates 16 monospace tags with requestAnimationFrame sinusoidal drift and pointer parallax, and scrubs or toggles revealProgress to expand the card and open the photo via CSS clip-path inset().",
+    props: [
+      { name: "headline", type: "string", defaultVal: '"Have an idea?\\nWe\'ll make it real."', desc: "Card headline text (supports newlines)" },
+      { name: "revealProgress", type: "number", defaultVal: "undefined (click toggle)", desc: "Optional controlled 0..1 reveal scrub progress" },
+      { name: "driftSpeed", type: "number", defaultVal: "1", desc: "Multiplier for tag sinusoidal drift speed" },
+      { name: "parallaxStrength", type: "number", defaultVal: "40", desc: "Pointer parallax offset in pixels" },
+      { name: "showTags", type: "boolean", defaultVal: "true", desc: "Toggle floating monospace tags" },
+      { name: "showMarks", type: "boolean", defaultVal: "true", desc: "Toggle 4 colored corner registration marks" },
+    ],
+  },
   "/playground/silk-designs-card": {
     title: "Silk Designs Card",
     description:
@@ -351,218 +369,12 @@ export function PlaygroundWorkspace({
   ];
 
   return (
-    <div className="docs-shell">
-      <style>{`
-        .docs-shell {
-          min-height: 100vh;
-          background-color: #09090b;
-          color: #f4f4f5;
-          display: flex;
-          flex-direction: column;
-          font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
-
-        .docs-grid {
-          flex: 1;
-          display: grid;
-          grid-template-columns: 244px minmax(0, 1fr) 204px;
-          max-width: 1480px;
-          width: 100%;
-          margin: 0 auto;
-        }
-
-        .docs-left {
-          border-right: 1px solid #1e1e24;
-          padding: 16px 12px 32px;
-          position: sticky;
-          top: 0;
-          height: 100vh;
-          overflow-y: auto;
-          display: flex;
-          flex-direction: column;
-          gap: 18px;
-          background-color: #09090b;
-        }
-
-        .docs-center {
-          min-width: 0;
-          width: 100%;
-          max-width: 920px;
-          margin: 0 auto;
-          padding: 28px 40px 88px;
-          display: flex;
-          flex-direction: column;
-          gap: 28px;
-        }
-
-        .docs-right {
-          padding: 28px 18px;
-          position: sticky;
-          top: 0;
-          height: 100vh;
-          overflow-y: auto;
-        }
-
-        .docs-section-label {
-          font-size: 10.5px;
-          font-weight: 600;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          color: #71717a;
-          padding: 0 10px;
-          margin-bottom: 6px;
-        }
-
-        .docs-nav-item {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 8px;
-          padding: 7px 10px;
-          border-radius: 7px;
-          font-size: 13px;
-          font-weight: 500;
-          color: #a1a1aa;
-          text-decoration: none;
-          transition: background-color 120ms ease, color 120ms ease;
-        }
-
-        .docs-nav-item:hover {
-          background-color: #141418;
-          color: #f4f4f5;
-        }
-
-        .docs-nav-item[data-active="true"] {
-          background-color: #18181d;
-          color: #ffffff;
-        }
-
-        .docs-new-badge {
-          font-size: 10.5px;
-          font-weight: 600;
-          padding: 1px 7px;
-          border-radius: 9999px;
-          background-color: rgba(250, 204, 21, 0.16);
-          color: #facc15;
-          border: 1px solid rgba(250, 204, 21, 0.32);
-        }
-
-        /* Make StudioPanel sections inside center column look like the screenshot's Props card */
-        .studio-props-sections {
-          display: flex;
-          flex-direction: column;
-        }
-
-        .studio-props-sections > div > div:last-child {
-          display: grid !important;
-          grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-          gap: 10px !important;
-        }
-
-        .docs-code-card {
-          border-radius: 10px;
-          border: 1px solid #222229;
-          background-color: #0e0e12;
-          overflow: hidden;
-        }
-
-        .docs-code-head {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          padding: 9px 12px;
-          border-bottom: 1px solid #1e1e25;
-          background-color: #111116;
-        }
-
-        .docs-code-pre {
-          margin: 0;
-          padding: 14px 16px;
-          overflow-x: auto;
-          font-family: var(--font-mono);
-          font-size: 12.5px;
-          line-height: 1.6;
-          color: #d4d4d8;
-        }
-
-        .docs-toc-list {
-          display: flex;
-          flex-direction: column;
-          border-left: 1px solid #24242b;
-        }
-
-        .docs-toc-link {
-          padding: 6px 14px;
-          font-size: 12.5px;
-          color: #8b8b97;
-          text-decoration: none;
-          border-left: 2px solid transparent;
-          margin-left: -1px;
-          transition: color 120ms ease, border-color 120ms ease;
-        }
-
-        .docs-toc-link:hover {
-          color: #e4e4e7;
-        }
-
-        .docs-toc-link[data-active="true"] {
-          color: #ffffff;
-          font-weight: 500;
-          border-left-color: #e4e4e7;
-        }
-
-        .docs-props-table {
-          width: 100%;
-          border-collapse: collapse;
-          font-size: 13px;
-        }
-
-        .docs-props-table th {
-          text-align: left;
-          padding: 10px 12px;
-          font-size: 11.5px;
-          font-weight: 600;
-          color: #8b8b97;
-          border-bottom: 1px solid #24242b;
-        }
-
-        .docs-props-table td {
-          padding: 11px 12px;
-          border-bottom: 1px solid #1b1b22;
-          color: #d4d4d8;
-          vertical-align: top;
-        }
-
-        @media (max-width: 1120px) {
-          .docs-grid {
-            grid-template-columns: 220px minmax(0, 1fr);
-          }
-          .docs-right {
-            display: none;
-          }
-        }
-
-        @media (max-width: 780px) {
-          .docs-grid {
-            grid-template-columns: 1fr;
-          }
-          .docs-left {
-            position: static;
-            height: auto;
-            border-right: none;
-            border-bottom: 1px solid #1e1e24;
-          }
-          .docs-center {
-            padding: 20px 16px 64px;
-          }
-        }
-      `}</style>
-
-      <div className="docs-grid">
+    <div className="min-h-screen bg-[#09090b] text-[#f4f4f5] flex flex-col font-sans">
+      <div className="flex-1 grid grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[244px_minmax(0,1fr)_204px] max-w-[1480px] w-full mx-auto">
         <DocsLeftSidebar activeHref={activeHref} />
 
         {/* CENTER MAIN DOCUMENTATION & PLAYGROUND */}
-        <main className="docs-center">
+        <main className="min-w-0 w-full max-w-[920px] mx-auto px-4 py-5 pb-16 md:px-10 md:pt-7 md:pb-[88px] flex flex-col gap-7">
           {/* Header Row */}
           <div
             style={{
@@ -786,8 +598,8 @@ export function PlaygroundWorkspace({
               Installation
             </h2>
 
-            <div className="docs-code-card">
-              <div className="docs-code-head">
+            <div className="rounded-[10px] border border-[#222229] bg-[#0e0e12] overflow-hidden">
+              <div className="flex items-center justify-between px-3 py-[9px] border-b border-[#1e1e25] bg-[#111116]">
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <span
                     style={{
@@ -863,7 +675,7 @@ export function PlaygroundWorkspace({
                 </div>
               </div>
 
-              <pre className="docs-code-pre">
+              <pre className="m-0 px-4 py-3.5 overflow-x-auto font-mono text-[12.5px] leading-[1.6] text-[#d4d4d8]">
                 <code>
                   {installTab === "tsx"
                     ? `// Copy ${meta.filePath} into your project (zero external dependencies)\n// Click the copy button above to copy the full TSX source.`
@@ -891,8 +703,8 @@ export function PlaygroundWorkspace({
             </h2>
 
             {/* Import block */}
-            <div className="docs-code-card">
-              <div className="docs-code-head">
+            <div className="rounded-[10px] border border-[#222229] bg-[#0e0e12] overflow-hidden">
+              <div className="flex items-center justify-between px-3 py-[9px] border-b border-[#1e1e25] bg-[#111116]">
                 <span style={{ fontSize: 11.5, color: "#71717a" }}>Import</span>
                 <CopyIconButton
                   label="Copy import"
@@ -903,14 +715,14 @@ export function PlaygroundWorkspace({
                   }}
                 />
               </div>
-              <pre className="docs-code-pre">
+              <pre className="m-0 px-4 py-3.5 overflow-x-auto font-mono text-[12.5px] leading-[1.6] text-[#d4d4d8]">
                 <code>{meta.importLine}</code>
               </pre>
             </div>
 
             {/* Live configured JSX block */}
-            <div className="docs-code-card">
-              <div className="docs-code-head">
+            <div className="rounded-[10px] border border-[#222229] bg-[#0e0e12] overflow-hidden">
+              <div className="flex items-center justify-between px-3 py-[9px] border-b border-[#1e1e25] bg-[#111116]">
                 <span style={{ fontSize: 11.5, color: "#71717a" }}>
                   Live JSX (updates with controls above)
                 </span>
@@ -923,7 +735,7 @@ export function PlaygroundWorkspace({
                   }}
                 />
               </div>
-              <pre className="docs-code-pre">
+              <pre className="m-0 px-4 py-3.5 overflow-x-auto font-mono text-[12.5px] leading-[1.6] text-[#d4d4d8]">
                 <code>{usageSnippet}</code>
               </pre>
             </div>
@@ -999,8 +811,8 @@ export function PlaygroundWorkspace({
               </button>
             </div>
 
-            <div className="docs-code-card">
-              <table className="docs-props-table">
+            <div className="rounded-[10px] border border-[#222229] bg-[#0e0e12] overflow-hidden">
+              <table className="w-full border-collapse text-[13px] [&_th]:text-left [&_th]:px-3 [&_th]:py-2.5 [&_th]:text-[11.5px] [&_th]:font-semibold [&_th]:text-[#8b8b97] [&_th]:border-b [&_th]:border-[#24242b] [&_td]:px-3 [&_td]:py-[11px] [&_td]:border-b [&_td]:border-[#1b1b22] [&_td]:text-[#d4d4d8] [&_td]:align-top">
                 <thead>
                   <tr>
                     <th>Prop</th>
@@ -1072,25 +884,24 @@ export function PlaygroundWorkspace({
         </main>
 
         {/* RIGHT SIDEBAR: On this page */}
-        <aside className="docs-right" aria-label="On this page">
-          <div
-            style={{
-              fontSize: 12,
-              fontWeight: 600,
-              color: "#e4e4e7",
-              marginBottom: 10,
-            }}
-          >
+        <aside
+          className="hidden xl:block px-[18px] py-7 sticky top-0 h-screen overflow-y-auto"
+          aria-label="On this page"
+        >
+          <div className="text-[12px] font-semibold text-[#e4e4e7] mb-2.5">
             On this page
           </div>
-          <nav className="docs-toc-list">
+          <nav className="flex flex-col border-l border-[#24242b]">
             {tocItems.map((item) => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
-                className="docs-toc-link"
-                data-active={activeToc === item.id}
                 onClick={() => setActiveToc(item.id)}
+                className={`px-3.5 py-1.5 text-[12.5px] no-underline border-l-2 -ml-px transition-[color,border-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:translate-x-[2px] ${
+                  activeToc === item.id
+                    ? "text-white font-medium border-[#e4e4e7]"
+                    : "text-[#8b8b97] border-transparent hover:text-[#e4e4e7]"
+                }`}
               >
                 {item.label}
               </a>
