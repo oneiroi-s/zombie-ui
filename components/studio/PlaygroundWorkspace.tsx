@@ -370,11 +370,11 @@ export function PlaygroundWorkspace({
 
   return (
     <div className="min-h-screen bg-[#09090b] text-[#f4f4f5] flex flex-col font-sans">
-      <div className="flex-1 grid grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[244px_minmax(0,1fr)_204px] max-w-[1480px] w-full mx-auto">
+      <div className="flex-1 grid grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[244px_minmax(0,1fr)_350px] max-w-[1640px] w-full mx-auto">
         <DocsLeftSidebar activeHref={activeHref} />
 
         {/* CENTER MAIN DOCUMENTATION & PLAYGROUND */}
-        <main className="min-w-0 w-full max-w-[920px] mx-auto px-4 py-5 pb-16 md:px-10 md:pt-7 md:pb-[88px] flex flex-col gap-7">
+        <main className="min-w-0 w-full max-w-[960px] mx-auto px-4 py-5 pb-16 md:px-8 md:pt-7 md:pb-[88px] flex flex-col gap-7">
           {/* Header Row */}
           <div
             style={{
@@ -574,11 +574,6 @@ export function PlaygroundWorkspace({
                 )}
               </div>
             </div>
-          </section>
-
-          {/* PROPS / INTERACTIVE CONTROLS CARD */}
-          <section id="props-controls" aria-label="Interactive component props">
-            {panel}
           </section>
 
           {/* INSTALLATION SECTION */}
@@ -883,30 +878,57 @@ export function PlaygroundWorkspace({
           </footer>
         </main>
 
-        {/* RIGHT SIDEBAR: On this page */}
+        {/* RIGHT SIDEBAR: Interactive Control Panel */}
         <aside
-          className="hidden xl:block px-[18px] py-7 sticky top-0 h-screen overflow-y-auto"
-          aria-label="On this page"
+          id="props-controls"
+          className="border-t xl:border-t-0 xl:border-l border-[#1e1e24] bg-[#09090b] p-4 flex flex-col gap-3 xl:sticky xl:top-0 xl:h-screen xl:overflow-y-auto"
+          aria-label="Interactive component props"
         >
-          <div className="text-[12px] font-semibold text-[#e4e4e7] mb-2.5">
-            On this page
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-track="panel_download_tsx"
+              data-track-component={meta.filePath}
+              onClick={() => {
+                const fileName =
+                  meta.filePath.split("/").pop() || "component.tsx";
+                const blob = new Blob([sourceCode], {
+                  type: "text/plain;charset=utf-8",
+                });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = fileName;
+                a.click();
+                URL.revokeObjectURL(url);
+              }}
+              className="flex-1 h-9 px-3 rounded-[8px] bg-[#facc15] border border-[#eab308] text-[#141413] text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer hover:bg-[#fde047]"
+            >
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M8 2.5v7.5m0 0l-3-3m3 3l3-3M2.5 11.5v1.25c0 .41.34.75.75.75h9.5c.41 0 .75-.34.75-.75V11.5"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span>Download TSX</span>
+            </button>
+            <button
+              type="button"
+              data-track="panel_copy_jsx"
+              onClick={() => {
+                onCopyJsx();
+                flashCopy("jsx");
+              }}
+              className="h-9 px-3 rounded-[8px] border border-[#272730] bg-[#141418] text-[#e4e4e7] text-[12.5px] font-medium inline-flex items-center justify-center cursor-pointer hover:border-[#3a3a46]"
+            >
+              {copiedBlock === "jsx" ? "Copied" : "Copy JSX"}
+            </button>
           </div>
-          <nav className="flex flex-col border-l border-[#24242b]">
-            {tocItems.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                onClick={() => setActiveToc(item.id)}
-                className={`px-3.5 py-1.5 text-[12.5px] no-underline border-l-2 -ml-px transition-[color,border-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:translate-x-[2px] ${
-                  activeToc === item.id
-                    ? "text-white font-medium border-[#e4e4e7]"
-                    : "text-[#8b8b97] border-transparent hover:text-[#e4e4e7]"
-                }`}
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
+
+          {panel}
         </aside>
       </div>
     </div>

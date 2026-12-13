@@ -79,17 +79,8 @@ export function StudioPanel({
 }) {
   return (
     <aside
-      className="studio-inspector"
       aria-label={`${title} controls`}
-      style={{
-        width: "100%",
-        borderRadius: 12,
-        borderWidth: 1,
-        borderStyle: "solid",
-        borderColor: "#24242b",
-        backgroundColor: "#111115",
-        overflow: "hidden"
-      }}
+      className="w-full rounded-[12px] border border-[#24242b] bg-[#111115]"
     >
       <div
         style={{
@@ -147,7 +138,7 @@ export function StudioSection({
   title,
   onReset,
   children,
-  defaultOpen = true
+  defaultOpen = false
 }: {
   title: string;
   onReset?: () => void;

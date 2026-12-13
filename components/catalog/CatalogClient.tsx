@@ -660,9 +660,9 @@ export function CatalogClient() {
 
       {/* INTERACTIVE COMPONENT CATALOG & DOCS (HUD TECH GRID CONTAINER) */}
       <div className="zui-hud-band">
-        <div className="w-full max-w-[1292px] mx-auto grid grid-cols-1 md:grid-cols-[56px_minmax(0,1fr)_56px] items-stretch">
+        <div className="w-full max-w-[992px] mx-auto grid grid-cols-1 md:grid-cols-[56px_minmax(0,1fr)_56px] items-stretch">
           <div className="zui-hud-rail hidden md:block" aria-hidden="true" />
-          <main className="relative w-full max-w-[1180px] mx-auto px-7 pt-12 pb-[88px] flex flex-col gap-[72px]">
+          <main className="relative w-full max-w-[880px] mx-auto px-7 pt-12 pb-[88px] flex flex-col gap-[72px]">
         <section id="components" aria-label="Interactive components">
           <div className="flex flex-wrap items-end justify-between gap-4 pb-[18px] border-b border-[var(--zui-border)]">
             <div>

@@ -59,7 +59,7 @@
   p,
   li,
   a {
-    font-family: var(--font-mono);
+    font-family: "STK Bureau Sans", sans-serif;
     font-size: 13.5px;
     line-height: 1.65;
   }
