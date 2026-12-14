@@ -399,9 +399,6 @@ export function CatalogClient() {
             <a href="#features" className={navLinkCls}>
               Features
             </a>
-            <Link href="/introduction" className={navLinkCls}>
-              About
-            </Link>
             <Link href="/docs/react" className={navLinkCls}>
               Docs
             </Link>
