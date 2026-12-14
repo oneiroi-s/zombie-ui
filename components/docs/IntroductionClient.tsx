@@ -139,7 +139,8 @@ export function IntroductionClient() {
               Introduction
             </div>
             <h1 className="m-0 text-[34px] leading-[1.16] font-semibold tracking-[-0.03em] text-[#fafafa]">
-              Interactive shaders &amp; SVG UI, ready to copy.
+             Interactive UI
+for React & Figma Make
             </h1>
             <p className="m-0 text-[15.5px] leading-[1.65] text-[#a1a1aa] max-w-[600px]">
               Zombie UI is an open-source collection of zero-dependency React

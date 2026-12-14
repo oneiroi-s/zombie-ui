@@ -1183,59 +1183,87 @@ export function CatalogClient() {
         </div>
       </div>
 
-      <footer className="border-t border-[var(--zui-border)] px-6 py-7">
-        <div className="max-w-[1180px] mx-auto flex flex-wrap items-center justify-between gap-4 text-[13px] text-[var(--zui-subtle)]">
-          <span>Zombie UI — MIT License</span>
-          <div className="flex flex-wrap gap-[18px]">
-            <Link href="/introduction" className={footerLinkCls}>
-              Introduction
-            </Link>
-            <Link href="/docs/react" className={footerLinkCls}>
-              React Docs
-            </Link>
-            <Link href="/docs/figma-make" className={footerLinkCls}>
-              Figma Make Docs
-            </Link>
-            <Link href="/playground/card-reveal" className={footerLinkCls}>
-              Card Reveal
-            </Link>
-            <Link
-              href="/playground/silk-designs-card"
-              className={footerLinkCls}
-            >
-              Silk Designs Card
-            </Link>
-            <Link href="/playground/growth-poster" className={footerLinkCls}>
-              Growth Poster
-            </Link>
-            <Link href="/playground/paper-burn" className={footerLinkCls}>
-              Paper Burn
-            </Link>
-            <Link
-              href="/playground/pixel-prompt-button"
-              className={footerLinkCls}
-            >
-              Pixel Prompt Button
-            </Link>
-            <Link
-              href="/playground/heat-distortion"
-              className={footerLinkCls}
-            >
-              Heat Distortion
-            </Link>
-            <a href="/sitemap.xml" className={footerLinkCls}>
-              Sitemap
-            </a>
-            <a href="/llms.txt" className={footerLinkCls}>
-              llms.txt
-            </a>
-            <a
-              href={GITHUB_REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={footerLinkCls}
-            >
-              GitHub
+      <footer className="border-t border-[var(--zui-border)] px-6 py-10">
+        <div className="max-w-[1180px] mx-auto flex flex-col gap-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div className="col-span-2 md:col-span-1 flex flex-col gap-2.5">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-2 no-underline text-[var(--zui-text)] text-[14px] font-semibold tracking-[-0.015em]"
+              >
+                <img
+                  src="/logo.jpg"
+                  alt="Zombie UI logo"
+                  width={26}
+                  height={26}
+                  className="w-[26px] h-[26px] rounded-[6px] object-cover block bg-white [image-rendering:pixelated] border border-[var(--zui-border)]"
+                />
+                <span>Zombie UI</span>
+              </Link>
+              <p className="m-0 text-[12.5px] leading-[1.55] text-[var(--zui-subtle)] max-w-[240px]">
+                Interactive UI for React &amp; Figma Make. Zero-dependency TSX
+                and HTML specs.
+              </p>
+            </div>
+
+            <nav aria-label="Components" className="flex flex-col gap-2 text-[12.5px]">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--zui-text)] mb-0.5">
+                Components
+              </span>
+              {[
+                { href: "/playground/card-reveal", label: "Card Reveal" },
+                { href: "/playground/silk-designs-card", label: "Silk Designs Card" },
+                { href: "/playground/growth-poster", label: "Growth Poster" },
+                { href: "/playground/paper-burn", label: "Paper Burn" },
+                { href: "/playground/pixel-prompt-button", label: "Pixel Prompt Button" },
+                { href: "/playground/heat-distortion", label: "Heat Distortion" },
+              ].map((item) => (
+                <Link key={item.href} href={item.href} className={footerLinkCls}>
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+
+            <nav aria-label="Documentation" className="flex flex-col gap-2 text-[12.5px]">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--zui-text)] mb-0.5">
+                Documentation
+              </span>
+              <Link href="/introduction" className={footerLinkCls}>
+                Introduction
+              </Link>
+              <Link href="/docs/react" className={footerLinkCls}>
+                React Docs
+              </Link>
+              <Link href="/docs/figma-make" className={footerLinkCls}>
+                Figma Make Docs
+              </Link>
+            </nav>
+
+            <nav aria-label="Resources" className="flex flex-col gap-2 text-[12.5px]">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--zui-text)] mb-0.5">
+                Resources
+              </span>
+              <a
+                href={GITHUB_REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={footerLinkCls}
+              >
+                GitHub
+              </a>
+              <a href="/sitemap.xml" className={footerLinkCls}>
+                Sitemap
+              </a>
+              <a href="/llms.txt" className={footerLinkCls}>
+                llms.txt
+              </a>
+            </nav>
+          </div>
+
+          <div className="pt-5 border-t border-[var(--zui-border)] flex flex-wrap items-center justify-between gap-3 text-[12px] text-[var(--zui-subtle)]">
+            <span>Zombie UI &mdash; MIT License</span>
+            <a href="#" className={footerLinkCls}>
+              Back to top &uarr;
             </a>
           </div>
         </div>
