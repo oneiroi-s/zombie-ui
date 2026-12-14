@@ -461,14 +461,6 @@ export function CatalogClient() {
               </svg>
             )}
           </button>
-
-          <Link
-            href="/playground/silk-designs-card"
-            className="zui-nav-cta h-[34px] px-[15px] rounded-full bg-[var(--zui-accent)] border border-[#eab308] text-[var(--zui-accent-ink)] text-[12.5px] font-semibold no-underline inline-flex items-center justify-center transition-transform duration-150 hover:-translate-y-px"
-            data-track="cta_get_started"
-          >
-            Get started
-          </Link>
         </div>
       </header>
 
@@ -498,13 +490,6 @@ export function CatalogClient() {
             >
               Browse components
             </a>
-            <Link
-              href="/playground/silk-designs-card"
-              className="zui-btn-secondary h-10 px-5 rounded-full bg-[var(--zui-btn-bg)] border border-[var(--zui-border)] text-[var(--zui-btn-text)] text-[13.5px] font-semibold no-underline inline-flex items-center justify-center cursor-pointer transition-colors duration-150 hover:border-[var(--zui-border-strong)]"
-              data-track="hero_open_playground"
-            >
-              Open playground
-            </Link>
           </div>
         </div>
 

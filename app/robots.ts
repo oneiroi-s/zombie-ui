@@ -22,8 +22,6 @@ export default function robots(): MetadataRoute.Robots {
           "Claude-SearchBot",
           "anthropic-ai",
           "PerplexityBot",
-          "Bytespider",
-          "TikTokSpider",
         ],
         allow: ["/", "/llms.txt", "/docs/", "/playground/"],
       },
