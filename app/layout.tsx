@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { ClickTracker } from "@/components/analytics/ClickTracker";
 import { BASE_SEO_KEYWORDS, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
@@ -107,14 +106,35 @@ export default function RootLayout({
     ],
   };
 
-  const rawGtmId = (process.env.NEXT_PUBLIC_GTM_ID || "").trim();
+  const rawGtmId = (process.env.NEXT_PUBLIC_GTM_ID || "GTM-KMF3T92W").trim();
   const gtmId = /^GTM-[A-Z0-9]+$/i.test(rawGtmId) ? rawGtmId : null;
-  const rawGaId = (process.env.NEXT_PUBLIC_GA_ID || "").trim();
+  const rawGaId = (process.env.NEXT_PUBLIC_GA_ID || "G-91BY2Q8XV4").trim();
   const gaId = /^G-[A-Z0-9]+$/i.test(rawGaId) ? rawGaId : null;
 
   return (
     <html lang="en">
       <head>
+        {gtmId && (
+          <script
+            async
+            src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`}
+          />
+        )}
+        {gaId && (
+          <script
+            async
+            src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+          />
+        )}
+        {(gtmId || gaId) && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());${gaId ? `\ngtag('config', '${gaId}');` : ""}`,
+            }}
+          />
+        )}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -127,25 +147,6 @@ export default function RootLayout({
         />
       </head>
       <body>
-        {gtmId && (
-          <Script
-            src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`}
-            strategy="afterInteractive"
-          />
-        )}
-        {gaId && (
-          <Script
-            src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
-            strategy="afterInteractive"
-          />
-        )}
-        {(gtmId || gaId) && (
-          <Script id="gtag-init" strategy="afterInteractive">
-            {`window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());${gaId ? `\ngtag('config', '${gaId}');` : ""}`}
-          </Script>
-        )}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
