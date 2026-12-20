@@ -4,7 +4,9 @@
   "private": true,
   "description": "Interactive UI for React & Figma Make — zero-dependency React + TypeScript components with live playgrounds.",
   "scripts": {
+    "predev": "node scripts/generate-sources.mjs",
     "dev": "next dev -p 3000",
+    "prebuild": "node scripts/generate-sources.mjs",
     "build": "next build",
     "start": "next start -p 3000",
     "web": "next dev -p 3000"

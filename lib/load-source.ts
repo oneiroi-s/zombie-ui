@@ -1,14 +1,19 @@
 import fs from "fs";
 import path from "path";
+import { GENERATED_COMPONENT_SOURCES } from "@/lib/generated-sources";
 
 function loadComponentSource(relPath: string): string {
-  const file = path.join(process.cwd(), "components", "ui", relPath);
   try {
+    const file = path.join(process.cwd(), "components", "ui", relPath);
     if (fs.existsSync(file)) {
       return fs.readFileSync(file, "utf8");
     }
   } catch {
-    // Fallback below
+    // Edge / serverless runtimes without filesystem fall back to bundled sources
+  }
+
+  if (GENERATED_COMPONENT_SOURCES[relPath]) {
+    return GENERATED_COMPONENT_SOURCES[relPath];
   }
 
   return `// Could not locate components/ui/${relPath}`;
