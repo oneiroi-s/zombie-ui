@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
 import { PixelPromptButton } from "@/components/ui/pixel-prompt-button";
 import { HeatDistortion } from "@/components/ui/heat-distortion";
 import {
@@ -413,6 +413,20 @@ export function CatalogClient() {
               {statusMsg}
             </span>
           )}
+
+          <button
+            type="button"
+            onClick={() =>
+              window.dispatchEvent(new CustomEvent("zombieui:open-newsletter"))
+            }
+            data-track="newsletter_header_click"
+            data-track-label="Newsletter"
+            aria-label="Open newsletter signup"
+            className="h-[34px] px-3 rounded-full bg-[var(--zui-btn-bg)] border border-[var(--zui-border)] text-[var(--zui-text)] text-[12.5px] font-medium inline-flex items-center gap-[7px] cursor-pointer transition-[border-color,background-color,transform] duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[var(--zui-border-strong)] hover:bg-[var(--zui-pill-bg)] hover:-translate-y-px"
+          >
+            <Mail className="w-3.5 h-3.5 text-[#facc15]" aria-hidden="true" />
+            <span className="hidden sm:inline">Newsletter</span>
+          </button>
 
           <a
             href={GITHUB_REPO_URL}

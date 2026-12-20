@@ -156,3 +156,83 @@ export async function clearNewsletterData(): Promise<{ deletedFromDb: number }> 
 
   return { deletedFromDb: 0 };
 }
+
+export interface NewsletterPopupConfig {
+  enabled: boolean;
+  delayMs: number;
+  cooldownHours: number;
+  title: string;
+  subtitle: string;
+}
+
+declare global {
+  // eslint-disable-next-line no-var
+  var __zombieuiNewsletterConfig: NewsletterPopupConfig | undefined;
+}
+
+function getDefaultPopupConfig(): NewsletterPopupConfig {
+  const envEnabled = process.env.NEWSLETTER_POPUP_ENABLED?.trim().toLowerCase();
+  const enabled = envEnabled === "false" || envEnabled === "0" ? false : true;
+
+  const rawDelay = Number(process.env.NEWSLETTER_POPUP_DELAY_MS);
+  const delayMs =
+    Number.isFinite(rawDelay) && rawDelay >= 0 && rawDelay <= 60000
+      ? Math.round(rawDelay)
+      : 4000;
+
+  const rawCooldown = Number(process.env.NEWSLETTER_POPUP_COOLDOWN_HOURS);
+  const cooldownHours =
+    Number.isFinite(rawCooldown) && rawCooldown >= 0 && rawCooldown <= 720
+      ? Math.round(rawCooldown)
+      : 24;
+
+  return {
+    enabled,
+    delayMs,
+    cooldownHours,
+    title: "Get new interactive UI components",
+    subtitle:
+      "New React TSX shaders, Figma Make exports, and design engineering notes—zero spam.",
+  };
+}
+
+export function getNewsletterPopupConfig(): NewsletterPopupConfig {
+  if (!globalThis.__zombieuiNewsletterConfig) {
+    globalThis.__zombieuiNewsletterConfig = getDefaultPopupConfig();
+  }
+  return globalThis.__zombieuiNewsletterConfig;
+}
+
+export function updateNewsletterPopupConfig(
+  patch: Partial<NewsletterPopupConfig>,
+): NewsletterPopupConfig {
+  const current = getNewsletterPopupConfig();
+  const next: NewsletterPopupConfig = {
+    enabled:
+      typeof patch.enabled === "boolean" ? patch.enabled : current.enabled,
+    delayMs:
+      typeof patch.delayMs === "number" &&
+      Number.isFinite(patch.delayMs) &&
+      patch.delayMs >= 0 &&
+      patch.delayMs <= 60000
+        ? Math.round(patch.delayMs)
+        : current.delayMs,
+    cooldownHours:
+      typeof patch.cooldownHours === "number" &&
+      Number.isFinite(patch.cooldownHours) &&
+      patch.cooldownHours >= 0 &&
+      patch.cooldownHours <= 720
+        ? Math.round(patch.cooldownHours)
+        : current.cooldownHours,
+    title:
+      typeof patch.title === "string" && patch.title.trim()
+        ? patch.title.trim().slice(0, 120)
+        : current.title,
+    subtitle:
+      typeof patch.subtitle === "string" && patch.subtitle.trim()
+        ? patch.subtitle.trim().slice(0, 240)
+        : current.subtitle,
+  };
+  globalThis.__zombieuiNewsletterConfig = next;
+  return next;
+}

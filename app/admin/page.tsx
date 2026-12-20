@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getServerAdminSession } from "@/lib/admin-auth";
 import { getAnalyticsSummary } from "@/lib/analytics-store";
-import { getNewsletterSummary } from "@/lib/newsletter-store";
+import {
+  getNewsletterPopupConfig,
+  getNewsletterSummary,
+} from "@/lib/newsletter-store";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
 
 export const dynamic = "force-dynamic";
@@ -22,11 +25,13 @@ export default async function AdminPage() {
     getAnalyticsSummary(),
     getNewsletterSummary(),
   ]);
+  const initialPopupConfig = getNewsletterPopupConfig();
   return (
     <AdminDashboardClient
       email={session.email}
       initialData={initialData}
       initialNewsletter={initialNewsletter}
+      initialPopupConfig={initialPopupConfig}
     />
   );
 }

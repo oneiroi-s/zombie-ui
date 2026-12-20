@@ -22,7 +22,10 @@ import type {
   AnalyticsRecord,
   ComponentCluster,
 } from "@/lib/analytics-store";
-import type { NewsletterSummary } from "@/lib/newsletter-store";
+import type {
+  NewsletterPopupConfig,
+  NewsletterSummary,
+} from "@/lib/newsletter-store";
 
 interface AnalyticsSummary {
   storage: "appwrite" | "memory";
@@ -116,15 +119,23 @@ export function AdminDashboardClient({
   email,
   initialData,
   initialNewsletter,
+  initialPopupConfig,
 }: {
   email: string;
   initialData: AnalyticsSummary;
   initialNewsletter: NewsletterSummary;
+  initialPopupConfig: NewsletterPopupConfig;
 }) {
   const router = useRouter();
   const [data, setData] = React.useState<AnalyticsSummary>(initialData);
   const [newsletter, setNewsletter] =
     React.useState<NewsletterSummary>(initialNewsletter);
+  const [popupConfig, setPopupConfig] =
+    React.useState<NewsletterPopupConfig>(initialPopupConfig);
+  const [savingConfig, setSavingConfig] = React.useState(false);
+  const [configSavedMsg, setConfigSavedMsg] = React.useState<string | null>(
+    null,
+  );
   const [refreshing, setRefreshing] = React.useState(false);
   const [clearing, setClearing] = React.useState(false);
   const [confirmClear, setConfirmClear] = React.useState(false);
@@ -206,6 +217,33 @@ export function AdminDashboardClient({
       }
     } finally {
       setClearing(false);
+    }
+  };
+
+  const handleSavePopupConfig = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingConfig(true);
+    setConfigSavedMsg(null);
+    try {
+      const res = await fetch("/api/newsletter/config", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(popupConfig),
+      });
+      if (res.status === 401) {
+        router.push("/admin/login");
+        return;
+      }
+      if (res.ok) {
+        const updated = (await res.json()) as NewsletterPopupConfig;
+        setPopupConfig(updated);
+        setConfigSavedMsg("Saved");
+        window.setTimeout(() => setConfigSavedMsg(null), 2500);
+      } else {
+        setConfigSavedMsg("Failed to save");
+      }
+    } finally {
+      setSavingConfig(false);
     }
   };
 
@@ -823,9 +861,139 @@ export function AdminDashboardClient({
           </div>
         )}
 
-        {/* Tab 3: Newsletter Subscribers */}
+        {/* Tab 3: Newsletter Subscribers & Popup Config */}
         {activeTab === "newsletter" && (
-          <div className="rounded-[14px] border border-white/10 bg-[#111115] overflow-hidden">
+          <div className="flex flex-col gap-4">
+            <form
+              onSubmit={handleSavePopupConfig}
+              className="rounded-[14px] border border-white/10 bg-[#111115] p-4 flex flex-col gap-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] pb-3">
+                <div>
+                  <h3 className="m-0 text-[13px] font-semibold text-[#f4f4f5]">
+                    Newsletter Popup Settings
+                  </h3>
+                  <p className="m-0 mt-0.5 text-[11.5px] text-[#8e8e98]">
+                    Control auto-delay popup timing and copy across public pages.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  {configSavedMsg && (
+                    <span className="text-[11.5px] font-mono text-[#4ade80]">
+                      {configSavedMsg}
+                    </span>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={savingConfig}
+                    className="h-8 px-3.5 rounded-[8px] bg-[#facc15] text-[#111] text-[12px] font-semibold cursor-pointer hover:bg-[#fde047] disabled:opacity-60"
+                  >
+                    {savingConfig ? "Saving..." : "Save Config"}
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                <label className="flex items-center justify-between rounded-[10px] border border-white/10 bg-[#18181d] px-3.5 py-2.5 cursor-pointer">
+                  <span className="text-[12.5px] text-[#e4e4e7]">
+                    Auto-delay popup
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={popupConfig.enabled}
+                    onChange={(e) =>
+                      setPopupConfig((c) => ({
+                        ...c,
+                        enabled: e.target.checked,
+                      }))
+                    }
+                    className="h-4 w-4 accent-[#facc15]"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1">
+                  <span className="text-[11px] font-mono text-[#8e8e98]">
+                    Popup Delay (seconds)
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={60}
+                    step={0.5}
+                    value={Number((popupConfig.delayMs / 1000).toFixed(1))}
+                    onChange={(e) => {
+                      const sec = Number(e.target.value);
+                      if (Number.isFinite(sec)) {
+                        setPopupConfig((c) => ({
+                          ...c,
+                          delayMs: Math.max(0, Math.min(60000, Math.round(sec * 1000))),
+                        }));
+                      }
+                    }}
+                    className="h-9 rounded-[8px] border border-white/10 bg-[#18181d] px-3 text-[12.5px] font-mono text-white focus:border-[#facc15] focus:outline-none"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1">
+                  <span className="text-[11px] font-mono text-[#8e8e98]">
+                    Dismiss Cooldown (hours)
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={720}
+                    value={popupConfig.cooldownHours}
+                    onChange={(e) => {
+                      const hrs = Number(e.target.value);
+                      if (Number.isFinite(hrs)) {
+                        setPopupConfig((c) => ({
+                          ...c,
+                          cooldownHours: Math.max(0, Math.min(720, Math.round(hrs))),
+                        }));
+                      }
+                    }}
+                    className="h-9 rounded-[8px] border border-white/10 bg-[#18181d] px-3 text-[12.5px] font-mono text-white focus:border-[#facc15] focus:outline-none"
+                  />
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <label className="flex flex-col gap-1">
+                  <span className="text-[11px] font-mono text-[#8e8e98]">
+                    Popup Title
+                  </span>
+                  <input
+                    type="text"
+                    maxLength={120}
+                    value={popupConfig.title}
+                    onChange={(e) =>
+                      setPopupConfig((c) => ({ ...c, title: e.target.value }))
+                    }
+                    className="h-9 rounded-[8px] border border-white/10 bg-[#18181d] px-3 text-[12.5px] text-white focus:border-[#facc15] focus:outline-none"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1">
+                  <span className="text-[11px] font-mono text-[#8e8e98]">
+                    Popup Subtitle
+                  </span>
+                  <input
+                    type="text"
+                    maxLength={240}
+                    value={popupConfig.subtitle}
+                    onChange={(e) =>
+                      setPopupConfig((c) => ({
+                        ...c,
+                        subtitle: e.target.value,
+                      }))
+                    }
+                    className="h-9 rounded-[8px] border border-white/10 bg-[#18181d] px-3 text-[12.5px] text-white focus:border-[#facc15] focus:outline-none"
+                  />
+                </label>
+              </div>
+            </form>
+
+            <div className="rounded-[14px] border border-white/10 bg-[#111115] overflow-hidden">
             <div className="px-4 py-3 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <span className="text-[13px] font-semibold text-[#f4f4f5]">
@@ -922,6 +1090,7 @@ export function AdminDashboardClient({
                 </tbody>
               </table>
             </div>
+          </div>
           </div>
         )}
       </main>

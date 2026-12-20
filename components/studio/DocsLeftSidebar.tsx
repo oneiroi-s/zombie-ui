@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { Mail } from "lucide-react";
 
 export const SIDEBAR_COMPONENTS: ReadonlyArray<{
   href: string;
@@ -203,6 +204,22 @@ export function DocsLeftSidebar({ activeHref }: { activeHref: string }) {
             >
               <span>GitHub</span>
             </a>
+            <button
+              type="button"
+              onClick={() =>
+                window.dispatchEvent(
+                  new CustomEvent("zombieui:open-newsletter"),
+                )
+              }
+              data-track="newsletter_header_click"
+              data-track-label="Newsletter"
+              className={`${navItemCls(false)} w-full text-left border-0 bg-transparent cursor-pointer`}
+            >
+              <span className="inline-flex items-center gap-2">
+                <Mail className="h-3.5 w-3.5 text-[#facc15]" aria-hidden="true" />
+                <span>Newsletter</span>
+              </span>
+            </button>
           </div>
         )}
       </div>
