@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { AlertCircle, ArrowLeft, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 
 export function AdminLoginClient() {
@@ -89,9 +89,10 @@ export function AdminLoginClient() {
         {error && (
           <div
             role="alert"
-            className="mb-4 rounded-[8px] border border-[rgba(239,68,68,0.4)] bg-[rgba(239,68,68,0.1)] px-3 py-2.5 text-[12.5px] text-[#fca5a5]"
+            className="mb-4 rounded-[8px] border border-[rgba(239,68,68,0.35)] bg-[rgba(239,68,68,0.08)] px-3 py-2.5 text-[12.5px] text-[#fca5a5] flex items-start gap-2"
           >
-            {error}
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#f87171]" aria-hidden="true" />
+            <span>{error}</span>
           </div>
         )}
 
@@ -103,16 +104,19 @@ export function AdminLoginClient() {
             >
               Admin Email
             </label>
-            <input
-              id="admin-email"
-              type="email"
-              autoComplete="username"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@zombieui.xyz"
-              className="h-10 w-full rounded-[8px] border border-[#272730] bg-[#0b0b0f] px-3 text-[13px] text-[#f4f4f5] outline-none focus:border-[#facc15]"
-            />
+            <div className="relative">
+              <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#71717a]" aria-hidden="true" />
+              <input
+                id="admin-email"
+                type="email"
+                autoComplete="username"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@zombieui.xyz"
+                className="h-10 w-full rounded-[8px] border border-[#272730] bg-[#0b0b0f] pl-9 pr-3 text-[13px] text-[#f4f4f5] placeholder:text-[#52525b] outline-none transition-colors focus:border-[#facc15]"
+              />
+            </div>
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -123,6 +127,7 @@ export function AdminLoginClient() {
               Password
             </label>
             <div className="relative">
+              <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#71717a]" aria-hidden="true" />
               <input
                 id="admin-password"
                 type={showPassword ? "text" : "password"}
@@ -130,15 +135,20 @@ export function AdminLoginClient() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter admin password"
-                className="h-10 w-full rounded-[8px] border border-[#272730] bg-[#0b0b0f] pl-3 pr-16 text-[13px] text-[#f4f4f5] outline-none focus:border-[#facc15]"
+                placeholder="Enter your password"
+                className="h-10 w-full rounded-[8px] border border-[#272730] bg-[#0b0b0f] pl-9 pr-10 text-[13px] text-[#f4f4f5] placeholder:text-[#52525b] outline-none transition-colors focus:border-[#facc15]"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 rounded-[5px] border-0 bg-transparent text-[11px] font-medium text-[#9a9aa6] cursor-pointer hover:text-[#f4f4f5]"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-[6px] border-0 bg-transparent text-[#71717a] cursor-pointer hover:text-[#f4f4f5] transition-colors"
               >
-                {showPassword ? "Hide" : "Show"}
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
               </button>
             </div>
           </div>

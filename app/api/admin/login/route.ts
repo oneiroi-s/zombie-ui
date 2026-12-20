@@ -38,7 +38,7 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           error:
-            "Admin session secret is not configured. Set ADMIN_SESSION_SECRET in environment variables.",
+            "Sign-in is currently unavailable. Please contact the site administrator.",
         },
         { status: 503 },
       );
@@ -53,7 +53,7 @@ export async function POST(req: Request) {
         return NextResponse.json(
           {
             error:
-              "Admin allowlist is not configured. Set ADMIN_EMAIL in environment variables.",
+              "Sign-in is currently unavailable. Please contact the site administrator.",
           },
           { status: 503 },
         );
@@ -96,7 +96,7 @@ export async function POST(req: Request) {
         return NextResponse.json(
           {
             error:
-              "Admin login is not configured. Set APPWRITE_ENDPOINT + APPWRITE_PROJECT_ID or ADMIN_PASSWORD.",
+              "Sign-in is currently unavailable. Please contact the site administrator.",
           },
           { status: 503 },
         );
