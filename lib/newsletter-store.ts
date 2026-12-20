@@ -1,0 +1,158 @@
+import {
+  clearAppwriteCollection,
+  createAppwriteDocument,
+  getNewsletterCollectionId,
+  listAppwriteDocuments,
+} from "@/lib/appwrite";
+
+export interface NewsletterSubscriber {
+  id: string;
+  email: string;
+  role?: string;
+  note?: string;
+  sourcePath: string;
+  ts: number;
+}
+
+const MAX_SUBSCRIBERS = 500;
+
+declare global {
+  // eslint-disable-next-line no-var
+  var __zombieuiNewsletterStore: NewsletterSubscriber[] | undefined;
+}
+
+function getMemoryStore(): NewsletterSubscriber[] {
+  if (!globalThis.__zombieuiNewsletterStore) {
+    globalThis.__zombieuiNewsletterStore = [];
+  }
+  return globalThis.__zombieuiNewsletterStore;
+}
+
+async function emailToRowId(email: string): Promise<string> {
+  const bytes = new TextEncoder().encode(email);
+  const hash = await crypto.subtle.digest("SHA-256", bytes);
+  const hex = Array.from(new Uint8Array(hash))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("")
+    .slice(0, 30);
+  return `sub_${hex}`;
+}
+
+export async function subscribeNewsletter(input: {
+  email: string;
+  role?: string;
+  note?: string;
+  sourcePath?: string;
+}): Promise<{
+  subscriber: NewsletterSubscriber;
+  storage: "appwrite" | "memory";
+}> {
+  const email = input.email.trim().toLowerCase().slice(0, 160);
+  const role = input.role ? input.role.trim().slice(0, 40) : undefined;
+  const note = input.note ? input.note.trim().slice(0, 500) : undefined;
+  const sourcePath = (input.sourcePath || "/").slice(0, 160);
+  const ts = Date.now();
+
+  const subscriber: NewsletterSubscriber = {
+    id: `${ts.toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+    email,
+    role,
+    note,
+    sourcePath,
+    ts,
+  };
+
+  const store = getMemoryStore();
+  if (!store.some((item) => item.email === email)) {
+    store.unshift(subscriber);
+    if (store.length > MAX_SUBSCRIBERS) {
+      store.length = MAX_SUBSCRIBERS;
+    }
+  }
+
+  const collectionId = getNewsletterCollectionId();
+  if (collectionId) {
+    const rowId = await emailToRowId(email);
+    const created = await createAppwriteDocument(
+      collectionId,
+      {
+        email,
+        sourcePath,
+        ts,
+        ...(role ? { role } : {}),
+        ...(note ? { note } : {}),
+      },
+      rowId,
+    );
+    if (created?.$id) {
+      subscriber.id = created.$id;
+      return { subscriber, storage: "appwrite" };
+    }
+    return { subscriber, storage: "appwrite" };
+  }
+
+  return { subscriber, storage: "memory" };
+}
+
+export interface NewsletterSummary {
+  storage: "appwrite" | "memory";
+  configured: boolean;
+  totalSubscribers: number;
+  subscribers: NewsletterSubscriber[];
+}
+
+export async function getNewsletterSummary(): Promise<NewsletterSummary> {
+  const collectionId = getNewsletterCollectionId();
+  const configured = Boolean(collectionId);
+
+  if (collectionId) {
+    const res = await listAppwriteDocuments(collectionId, [
+      JSON.stringify({ method: "orderDesc", attribute: "ts" }),
+      JSON.stringify({ method: "limit", values: [100] }),
+    ]);
+
+    if (res) {
+      const subscribers: NewsletterSubscriber[] = res.documents.map((doc) => ({
+        id: doc.$id,
+        email: String(doc.email ?? ""),
+        role:
+          typeof doc.role === "string" && doc.role ? doc.role : undefined,
+        note:
+          typeof doc.note === "string" && doc.note ? doc.note : undefined,
+        sourcePath: String(doc.sourcePath ?? "/"),
+        ts:
+          typeof doc.ts === "number"
+            ? doc.ts
+            : Date.parse(doc.$createdAt) || Date.now(),
+      }));
+
+      return {
+        storage: "appwrite",
+        configured,
+        totalSubscribers: res.total,
+        subscribers,
+      };
+    }
+  }
+
+  const mem = getMemoryStore();
+  return {
+    storage: "memory",
+    configured,
+    totalSubscribers: mem.length,
+    subscribers: mem.slice(0, 100),
+  };
+}
+
+export async function clearNewsletterData(): Promise<{ deletedFromDb: number }> {
+  const store = getMemoryStore();
+  store.length = 0;
+
+  const collectionId = getNewsletterCollectionId();
+  if (collectionId) {
+    const deletedFromDb = await clearAppwriteCollection(collectionId);
+    return { deletedFromDb };
+  }
+
+  return { deletedFromDb: 0 };
+}

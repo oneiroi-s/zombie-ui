@@ -197,6 +197,8 @@ export function DocsLeftSidebar({ activeHref }: { activeHref: string }) {
               href="https://github.com/oneiroi-s/zombie-ui"
               target="_blank"
               rel="noopener noreferrer"
+              data-track="github_click"
+              data-track-label="GitHub"
               className={navItemCls(false)}
             >
               <span>GitHub</span>

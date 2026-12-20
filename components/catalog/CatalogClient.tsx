@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 import { PixelPromptButton } from "@/components/ui/pixel-prompt-button";
 import { HeatDistortion } from "@/components/ui/heat-distortion";
 import {
@@ -525,8 +526,9 @@ export function CatalogClient() {
                       <span className="hidden md:block text-[10.5px] leading-[1.35] font-medium opacity-85 max-w-[204px]">
                         Hold-to-burn ash &amp; thermal refraction shaders.
                       </span>
-                      <span className="font-mono text-[9.5px] font-bold tracking-[0.03em] uppercase whitespace-nowrap">
-                        Try Paper Burn &rarr;
+                      <span className="inline-flex items-center gap-1 font-mono text-[9.5px] font-bold tracking-[0.03em] uppercase whitespace-nowrap">
+                        <span>Try Paper Burn</span>
+                        <ArrowRight className="h-3 w-3" aria-hidden="true" />
                       </span>
                     </span>
                   </span>
@@ -566,8 +568,9 @@ export function CatalogClient() {
                   <span className="hidden md:block text-[10.5px] leading-[1.35] font-medium opacity-85 max-w-[204px]">
                     Zero-dependency TSX &amp; standalone HTML .md for Figma Make.
                   </span>
-                  <span className="font-mono text-[9.5px] font-bold tracking-[0.03em] uppercase whitespace-nowrap">
-                    Open Playground &rarr;
+                  <span className="inline-flex items-center gap-1 font-mono text-[9.5px] font-bold tracking-[0.03em] uppercase whitespace-nowrap">
+                    <span>Open Playground</span>
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
                   </span>
                 </span>
               </span>
@@ -615,8 +618,9 @@ export function CatalogClient() {
                       <span className="hidden md:block text-[10.5px] leading-[1.35] font-medium opacity-85 max-w-[204px]">
                         Copy editable SVG layers, PNGs, or HTML .md specs.
                       </span>
-                      <span className="font-mono text-[9.5px] font-bold tracking-[0.03em] uppercase whitespace-nowrap">
-                        Read Docs &rarr;
+                      <span className="inline-flex items-center gap-1 font-mono text-[9.5px] font-bold tracking-[0.03em] uppercase whitespace-nowrap">
+                        <span>Read Docs</span>
+                        <ArrowRight className="h-3 w-3" aria-hidden="true" />
                       </span>
                     </span>
                   </span>

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { copyTextToClipboard } from "@/lib/figma-export";
 import { DocsLeftSidebar } from "@/components/studio/DocsLeftSidebar";
 
@@ -247,7 +248,10 @@ export function DocsClient({ initialGuide = "react" }: { initialGuide?: GuideTra
                         <td className={tdCls}><code>components/ui/silk-designs-card.tsx</code></td>
                         <td className={tdCls}>
                           <Link href="/playground/silk-designs-card" className="text-[#facc15]">
-                            Open &rarr;
+                            <span className="inline-flex items-center gap-1">
+                              <span>Open</span>
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </span>
                           </Link>
                         </td>
                       </tr>
@@ -257,7 +261,10 @@ export function DocsClient({ initialGuide = "react" }: { initialGuide?: GuideTra
                         <td className={tdCls}><code>components/ui/growth-poster.tsx</code></td>
                         <td className={tdCls}>
                           <Link href="/playground/growth-poster" className="text-[#facc15]">
-                            Open &rarr;
+                            <span className="inline-flex items-center gap-1">
+                              <span>Open</span>
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </span>
                           </Link>
                         </td>
                       </tr>
@@ -267,7 +274,10 @@ export function DocsClient({ initialGuide = "react" }: { initialGuide?: GuideTra
                         <td className={tdCls}><code>components/ui/paper-burn.tsx</code></td>
                         <td className={tdCls}>
                           <Link href="/playground/paper-burn" className="text-[#facc15]">
-                            Open &rarr;
+                            <span className="inline-flex items-center gap-1">
+                              <span>Open</span>
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </span>
                           </Link>
                         </td>
                       </tr>
@@ -277,7 +287,10 @@ export function DocsClient({ initialGuide = "react" }: { initialGuide?: GuideTra
                         <td className={tdCls}><code>components/ui/pixel-prompt-button.tsx</code></td>
                         <td className={tdCls}>
                           <Link href="/playground/pixel-prompt-button" className="text-[#facc15]">
-                            Open &rarr;
+                            <span className="inline-flex items-center gap-1">
+                              <span>Open</span>
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </span>
                           </Link>
                         </td>
                       </tr>
@@ -287,7 +300,10 @@ export function DocsClient({ initialGuide = "react" }: { initialGuide?: GuideTra
                         <td className={tdCls}><code>components/ui/heat-distortion.tsx</code></td>
                         <td className={tdCls}>
                           <Link href="/playground/heat-distortion" className="text-[#facc15]">
-                            Open &rarr;
+                            <span className="inline-flex items-center gap-1">
+                              <span>Open</span>
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </span>
                           </Link>
                         </td>
                       </tr>
@@ -420,7 +436,10 @@ export function DocsClient({ initialGuide = "react" }: { initialGuide?: GuideTra
                         <td className={tdCls}>HTML <code>.md</code></td>
                         <td className={tdCls}>
                           <Link href="/playground/silk-designs-card" className="text-[#facc15]">
-                            Open &rarr;
+                            <span className="inline-flex items-center gap-1">
+                              <span>Open</span>
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </span>
                           </Link>
                         </td>
                       </tr>
@@ -430,7 +449,10 @@ export function DocsClient({ initialGuide = "react" }: { initialGuide?: GuideTra
                         <td className={tdCls}>HTML <code>.md</code></td>
                         <td className={tdCls}>
                           <Link href="/playground/growth-poster" className="text-[#facc15]">
-                            Open &rarr;
+                            <span className="inline-flex items-center gap-1">
+                              <span>Open</span>
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </span>
                           </Link>
                         </td>
                       </tr>
@@ -440,7 +462,10 @@ export function DocsClient({ initialGuide = "react" }: { initialGuide?: GuideTra
                         <td className={tdCls}>HTML <code>.md</code></td>
                         <td className={tdCls}>
                           <Link href="/playground/paper-burn" className="text-[#facc15]">
-                            Open &rarr;
+                            <span className="inline-flex items-center gap-1">
+                              <span>Open</span>
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </span>
                           </Link>
                         </td>
                       </tr>
@@ -450,7 +475,10 @@ export function DocsClient({ initialGuide = "react" }: { initialGuide?: GuideTra
                         <td className={tdCls}>HTML <code>.md</code></td>
                         <td className={tdCls}>
                           <Link href="/playground/pixel-prompt-button" className="text-[#facc15]">
-                            Open &rarr;
+                            <span className="inline-flex items-center gap-1">
+                              <span>Open</span>
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </span>
                           </Link>
                         </td>
                       </tr>
@@ -460,7 +488,10 @@ export function DocsClient({ initialGuide = "react" }: { initialGuide?: GuideTra
                         <td className={tdCls}>HTML <code>.md</code></td>
                         <td className={tdCls}>
                           <Link href="/playground/heat-distortion" className="text-[#facc15]">
-                            Open &rarr;
+                            <span className="inline-flex items-center gap-1">
+                              <span>Open</span>
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </span>
                           </Link>
                         </td>
                       </tr>

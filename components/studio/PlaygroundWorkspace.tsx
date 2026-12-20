@@ -2,6 +2,16 @@
 
 import * as React from "react";
 import Link from "next/link";
+import {
+  Check,
+  ChevronDown,
+  Code2,
+  Copy,
+  Download,
+  FileText,
+  RotateCcw,
+  Sparkles,
+} from "lucide-react";
 import { type StudioRouteHref } from "@/components/studio/StudioHeader";
 import { DocsLeftSidebar } from "@/components/studio/DocsLeftSidebar";
 import { copyTextToClipboard } from "@/lib/figma-export";
@@ -337,6 +347,34 @@ export function PlaygroundWorkspace({
     "install" | "import" | "jsx" | "tsx" | null
   >(null);
   const [activeToc, setActiveToc] = React.useState<string>("preview");
+  const [aiMenuOpen, setAiMenuOpen] = React.useState(false);
+  const [pageMenuOpen, setPageMenuOpen] = React.useState(false);
+  const aiMenuRef = React.useRef<HTMLDivElement | null>(null);
+  const pageMenuRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    if (!aiMenuOpen && !pageMenuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (aiMenuRef.current && !aiMenuRef.current.contains(e.target as Node)) {
+        setAiMenuOpen(false);
+      }
+      if (pageMenuRef.current && !pageMenuRef.current.contains(e.target as Node)) {
+        setPageMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setAiMenuOpen(false);
+        setPageMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [aiMenuOpen, pageMenuOpen]);
 
   const stageBackdrop = BACKDROP_STYLES[backdrop];
 
@@ -375,62 +413,319 @@ export function PlaygroundWorkspace({
 
         {/* CENTER MAIN DOCUMENTATION & PLAYGROUND */}
         <main className="min-w-0 w-full max-w-[960px] mx-auto px-4 py-5 pb-16 md:px-8 md:pt-7 md:pb-[88px] flex flex-col gap-7">
-          {/* Header Row */}
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "flex-start",
-              justifyContent: "space-between",
-              gap: 16,
-            }}
-          >
-            <div style={{ maxWidth: 620 }}>
-              <h1
-                style={{
-                  margin: 0,
-                  fontSize: 28,
-                  fontWeight: 600,
-                  letterSpacing: "-0.025em",
-                  color: "#f4f4f5",
-                }}
-              >
-                {meta.title}
-              </h1>
-              <p
-                style={{
-                  margin: "8px 0 0",
-                  fontSize: 14.5,
-                  lineHeight: 1.55,
-                  color: "#9a9aa6",
-                }}
-              >
-                {meta.description}
-              </p>
-            </div>
+          {/* Breadcrumb + Header Row */}
+          <div className="flex flex-col gap-3">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-2 text-[12px] text-[#71717a]"
+            >
+              <Link href="/docs/react" className="hover:text-[#e4e4e7] no-underline">
+                Docs
+              </Link>
+              <span>&rsaquo;</span>
+              <Link href="/#components" className="hover:text-[#e4e4e7] no-underline">
+                Components
+              </Link>
+              <span>&rsaquo;</span>
+              <span className="text-[#e4e4e7] font-medium">{meta.title}</span>
+            </nav>
 
-            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
-              {statusMsg && (
-                <span
-                  role="status"
-                  style={{
-                    fontSize: 12,
-                    color: "#fde047",
-                    backgroundColor: "rgba(250, 204, 21, 0.14)",
-                    border: "1px solid rgba(250, 204, 21, 0.35)",
-                    borderRadius: 6,
-                    padding: "5px 10px",
-                  }}
-                >
-                  {statusMsg}
-                </span>
-              )}
-              {headerActions}
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0 flex-1 max-w-[620px]">
+                <h1 className="m-0 text-[30px] font-semibold tracking-[-0.025em] text-[#f4f4f5]">
+                  {meta.title}
+                </h1>
+                <p className="mt-2 mb-0 text-[14.5px] leading-[1.55] text-[#9a9aa6]">
+                  {meta.description}
+                </p>
+              </div>
+
+              <div className="shrink-0 flex items-center gap-2.5 pt-1">
+                {/* Split "Copy page" dropdown */}
+                <div ref={pageMenuRef} className="relative inline-flex">
+                  <button
+                    type="button"
+                    data-track="copy_page"
+                    data-track-label="Copy page"
+                    data-track-component={meta.filePath}
+                    onClick={() => {
+                      const md = `# ${meta.title}\n\n${meta.description}\n\n## Install\nCopy \`${meta.filePath}\`\n\n## Usage\n\`\`\`tsx\n${meta.importLine}\n\n${usageSnippet}\n\`\`\``;
+                      copyTextToClipboard(md);
+                      flashCopy("install");
+                    }}
+                    className="h-8 px-3 rounded-l-[8px] border border-[#272730] bg-[#141418] text-[#e4e4e7] text-[12px] font-medium inline-flex items-center gap-1.5 cursor-pointer hover:bg-[#1a1a21]"
+                  >
+                    {copiedBlock === "install" ? (
+                      <Check className="w-3.5 h-3.5 text-[#facc15]" aria-hidden="true" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5 text-[#a1a1aa]" aria-hidden="true" />
+                    )}
+                    <span>{copiedBlock === "install" ? "Copied!" : "Copy page"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="More page copy options"
+                    aria-expanded={pageMenuOpen}
+                    data-track="copy_page_menu_toggle"
+                    data-track-label="Copy page menu"
+                    data-track-component={meta.filePath}
+                    onClick={() => setPageMenuOpen((v) => !v)}
+                    className="h-8 w-7 rounded-r-[8px] border border-l-0 border-[#272730] bg-[#141418] text-[#a1a1aa] inline-flex items-center justify-center cursor-pointer hover:bg-[#1a1a21] hover:text-[#e4e4e7]"
+                  >
+                    <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+
+                  {pageMenuOpen && (
+                    <div
+                      role="menu"
+                      className="absolute right-0 top-[calc(100%+6px)] z-30 w-[230px] rounded-[10px] border border-[#2a2a34] bg-[#121217] p-1.5 shadow-[0_14px_32px_rgba(0,0,0,0.45)] flex flex-col gap-0.5"
+                    >
+                      <button
+                        type="button"
+                        role="menuitem"
+                        data-track="copy_page_markdown"
+                        data-track-label="Copy page as Markdown"
+                        data-track-component={meta.filePath}
+                        onClick={() => {
+                          const md = `# ${meta.title}\n\n${meta.description}\n\n## Install\nCopy \`${meta.filePath}\`\n\n## Usage\n\`\`\`tsx\n${meta.importLine}\n\n${usageSnippet}\n\`\`\``;
+                          copyTextToClipboard(md);
+                          flashCopy("install");
+                          setPageMenuOpen(false);
+                        }}
+                        className="w-full px-2.5 py-2 rounded-[6px] border-0 bg-transparent text-left text-[12px] text-[#e4e4e7] inline-flex items-center gap-2 cursor-pointer hover:bg-[#1c1c24]"
+                      >
+                        <FileText className="w-3.5 h-3.5 text-[#a1a1aa]" aria-hidden="true" />
+                        <span>Copy page as Markdown</span>
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        data-track="copy_full_tsx"
+                        data-track-label="Copy full TSX source"
+                        data-track-component={meta.filePath}
+                        onClick={() => {
+                          onCopyTsx();
+                          flashCopy("tsx");
+                          setPageMenuOpen(false);
+                        }}
+                        className="w-full px-2.5 py-2 rounded-[6px] border-0 bg-transparent text-left text-[12px] text-[#e4e4e7] inline-flex items-center gap-2 cursor-pointer hover:bg-[#1c1c24]"
+                      >
+                        <Code2 className="w-3.5 h-3.5 text-[#a1a1aa]" aria-hidden="true" />
+                        <span>Copy full TSX source</span>
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        data-track="download_tsx"
+                        data-track-label="Download .tsx file"
+                        data-track-component={meta.filePath}
+                        onClick={() => {
+                          const fileName = meta.filePath.split("/").pop() || "component.tsx";
+                          const blob = new Blob([sourceCode], { type: "text/plain;charset=utf-8" });
+                          const url = URL.createObjectURL(blob);
+                          const a = document.createElement("a");
+                          a.href = url;
+                          a.download = fileName;
+                          a.click();
+                          URL.revokeObjectURL(url);
+                          setPageMenuOpen(false);
+                        }}
+                        className="w-full px-2.5 py-2 rounded-[6px] border-0 bg-transparent text-left text-[12px] text-[#e4e4e7] inline-flex items-center gap-2 cursor-pointer hover:bg-[#1c1c24]"
+                      >
+                        <Download className="w-3.5 h-3.5 text-[#a1a1aa]" aria-hidden="true" />
+                        <span>Download .tsx file</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* PREVIEW STAGE CARD */}
-          <section id="preview" aria-label="Interactive component preview">
+          {/* PREVIEW STAGE ACTION BAR + CARD */}
+          <section id="preview" aria-label="Interactive component preview" className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onCopyTsx();
+                    flashCopy("tsx");
+                  }}
+                  className="h-8 px-3 rounded-[8px] border border-[#272730] bg-[#141418] text-[#e4e4e7] text-[12px] font-medium inline-flex items-center gap-1.5 cursor-pointer hover:border-[#3a3a46] hover:bg-[#1a1a21]"
+                >
+                  {copiedBlock === "tsx" ? (
+                    <Check className="w-3.5 h-3.5 text-[#facc15]" aria-hidden="true" />
+                  ) : (
+                    <Code2 className="w-3.5 h-3.5 text-[#a1a1aa]" aria-hidden="true" />
+                  )}
+                  <span>{copiedBlock === "tsx" ? "Copied code" : "Copy code"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    copyTextToClipboard(meta.filePath);
+                    flashCopy("import");
+                  }}
+                  title={`Copy ${meta.filePath}`}
+                  className="inline-flex items-center gap-1.5 border-0 bg-transparent p-0 font-mono text-[12px] text-[#a1a1aa] cursor-pointer hover:text-[#f4f4f5]"
+                >
+                  <span>
+                    {(meta.filePath.split("/").pop() || "").replace(".tsx", "")}
+                  </span>
+                  {copiedBlock === "import" ? (
+                    <Check className="w-3 h-3 text-[#facc15]" aria-hidden="true" />
+                  ) : (
+                    <Copy className="w-3 h-3" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {/* Single "Copy for AI" / Export dropdown */}
+                <div ref={aiMenuRef} className="relative">
+                  <button
+                    type="button"
+                    aria-expanded={aiMenuOpen}
+                    aria-haspopup="menu"
+                    data-track="copy_for_ai_menu_toggle"
+                    data-track-label="Copy for AI"
+                    data-track-component={meta.filePath}
+                    onClick={() => setAiMenuOpen((v) => !v)}
+                    className="h-8 px-3 rounded-[8px] border border-[#272730] bg-[#141418] text-[#e4e4e7] text-[12px] font-medium inline-flex items-center gap-2 cursor-pointer hover:border-[#3a3a46] hover:bg-[#1a1a21]"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-[#a5b4fc]" aria-hidden="true" />
+                    <span>Copy for AI</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 text-[#a1a1aa] transition-transform duration-150 ${aiMenuOpen ? "rotate-180" : "rotate-0"}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {aiMenuOpen && (
+                    <div
+                      role="menu"
+                      className="absolute right-0 top-[calc(100%+8px)] z-30 w-[275px] rounded-[12px] border border-[#2a2a34] bg-[#141418] p-2 shadow-[0_18px_40px_rgba(0,0,0,0.55)] flex flex-col gap-1"
+                    >
+                      <div className="px-2.5 py-1.5 text-[11px] font-medium text-[#71717a]">
+                        Paste into your coding agent
+                      </div>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        data-track="copy_prompt"
+                        data-track-label="Copy prompt"
+                        data-track-component={meta.filePath}
+                        onClick={() => {
+                          const prompt = `Add the ${meta.componentName} component from Zombie UI:\n1. Create \`${meta.filePath}\` with the full component source.\n2. Import and render:\n\n\`\`\`tsx\n${meta.importLine}\n\n${usageSnippet}\n\`\`\``;
+                          copyTextToClipboard(prompt);
+                          flashCopy("jsx");
+                          setAiMenuOpen(false);
+                        }}
+                        className="w-full px-2.5 py-2 rounded-[8px] border-0 bg-transparent text-left flex items-start gap-2.5 cursor-pointer hover:bg-[#1d1d24]"
+                      >
+                        <Sparkles className="w-3.5 h-3.5 text-[#a1a1aa] mt-0.5 shrink-0" aria-hidden="true" />
+                        <span className="flex flex-col">
+                          <span className="text-[12.5px] font-medium text-[#f4f4f5]">Copy prompt</span>
+                          <span className="text-[11px] text-[#71717a]">Setup, install and usage, as a task</span>
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        data-track="copy_example"
+                        data-track-label="Copy example"
+                        data-track-component={meta.filePath}
+                        onClick={() => {
+                          onCopyJsx();
+                          flashCopy("jsx");
+                          setAiMenuOpen(false);
+                        }}
+                        className="w-full px-2.5 py-2 rounded-[8px] border-0 bg-transparent text-left flex items-start gap-2.5 cursor-pointer hover:bg-[#1d1d24]"
+                      >
+                        <Code2 className="w-3.5 h-3.5 text-[#a1a1aa] mt-0.5 shrink-0" aria-hidden="true" />
+                        <span className="flex flex-col">
+                          <span className="text-[12.5px] font-medium text-[#f4f4f5]">Copy example</span>
+                          <span className="text-[11px] text-[#71717a]">Live JSX with active props</span>
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        data-track="download_tsx"
+                        data-track-label="Download TSX"
+                        data-track-component={meta.filePath}
+                        onClick={() => {
+                          const fileName = meta.filePath.split("/").pop() || "component.tsx";
+                          const blob = new Blob([sourceCode], { type: "text/plain;charset=utf-8" });
+                          const url = URL.createObjectURL(blob);
+                          const a = document.createElement("a");
+                          a.href = url;
+                          a.download = fileName;
+                          a.click();
+                          URL.revokeObjectURL(url);
+                          setAiMenuOpen(false);
+                        }}
+                        className="w-full px-2.5 py-2 rounded-[8px] border-0 bg-transparent text-left flex items-start gap-2.5 cursor-pointer hover:bg-[#1d1d24]"
+                      >
+                        <Download className="w-3.5 h-3.5 text-[#a1a1aa] mt-0.5 shrink-0" aria-hidden="true" />
+                        <span className="flex flex-col">
+                          <span className="text-[12.5px] font-medium text-[#f4f4f5]">Download TSX</span>
+                          <span className="text-[11px] text-[#71717a]">Self-contained {meta.filePath.split("/").pop()}</span>
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        data-track="copy_page_markdown"
+                        data-track-label="Copy page as Markdown"
+                        data-track-component={meta.filePath}
+                        onClick={() => {
+                          const md = `# ${meta.title}\n\n${meta.description}\n\n\`\`\`tsx\n${meta.importLine}\n\n${usageSnippet}\n\`\`\``;
+                          copyTextToClipboard(md);
+                          flashCopy("install");
+                          setAiMenuOpen(false);
+                        }}
+                        className="w-full px-2.5 py-2 rounded-[8px] border-0 bg-transparent text-left flex items-start gap-2.5 cursor-pointer hover:bg-[#1d1d24]"
+                      >
+                        <FileText className="w-3.5 h-3.5 text-[#a1a1aa] mt-0.5 shrink-0" aria-hidden="true" />
+                        <span className="flex flex-col">
+                          <span className="text-[12.5px] font-medium text-[#f4f4f5]">Copy page as Markdown</span>
+                          <span className="text-[11px] text-[#71717a]">Everything on this page</span>
+                        </span>
+                      </button>
+
+                      {headerActions && (
+                        <div
+                          onClick={() => setAiMenuOpen(false)}
+                          className="pt-1.5 mt-0.5 border-t border-[#22222a] flex flex-col gap-1 [&_button]:!w-full [&_button]:!h-8 [&_button]:!px-2.5 [&_button]:!rounded-[8px] [&_button]:!border-0 [&_button]:!bg-transparent [&_button]:!text-[#e4e4e7] [&_button]:!text-[12px] [&_button]:!font-medium [&_button]:!justify-start [&_button]:!text-left [&_button:hover]:!bg-[#1d1d24]"
+                        >
+                          {headerActions}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={onResetAll}
+                  title="Reset all controls"
+                  aria-label="Reset all controls"
+                  data-track="reset_controls"
+                  data-track-label="Reset all controls"
+                  data-track-component={meta.filePath}
+                  className="w-8 h-8 rounded-[8px] border border-[#272730] bg-[#141418] text-[#a1a1aa] inline-flex items-center justify-center cursor-pointer hover:border-[#3a3a46] hover:text-[#f4f4f5]"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
             <div
               style={{
                 borderRadius: 14,
@@ -627,7 +922,7 @@ export function PlaygroundWorkspace({
                       cursor: "pointer",
                     }}
                   >
-                    {installTab === "tsx" ? "Show Full TSX" : "Show Copy Path"}
+                    {installTab === "tsx" ? "Show Copy Path" : "Show Full TSX"}
                   </button>
                   <button
                     type="button"
@@ -670,11 +965,11 @@ export function PlaygroundWorkspace({
                 </div>
               </div>
 
-              <pre className="m-0 px-4 py-3.5 overflow-x-auto font-mono text-[12.5px] leading-[1.6] text-[#d4d4d8]">
+              <pre className="m-0 px-4 py-3.5 max-h-[420px] overflow-auto font-mono text-[12.5px] leading-[1.6] text-[#d4d4d8]">
                 <code>
                   {installTab === "tsx"
-                    ? `// Copy ${meta.filePath} into your project (zero external dependencies)\n// Click the copy button above to copy the full TSX source.`
-                    : sourceCode}
+                    ? sourceCode
+                    : `// Copy ${meta.filePath} into your project (zero external dependencies)\n// Click the copy button above to copy the full TSX source.`}
                 </code>
               </pre>
             </div>
@@ -870,6 +1165,9 @@ export function PlaygroundWorkspace({
                 href="https://github.com/oneiroi-s/zombie-ui"
                 target="_blank"
                 rel="noopener noreferrer"
+                data-track="github_click"
+                data-track-label="GitHub"
+                data-track-component={meta.filePath}
                 style={{ color: "#a1a1aa", textDecoration: "none" }}
               >
                 GitHub
@@ -884,53 +1182,19 @@ export function PlaygroundWorkspace({
           className="border-t xl:border-t-0 xl:border-l border-[#1e1e24] bg-[#09090b] p-4 flex flex-col gap-3 xl:sticky xl:top-0 xl:h-screen xl:overflow-y-auto"
           aria-label="Interactive component props"
         >
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              data-track="panel_download_tsx"
-              data-track-component={meta.filePath}
-              onClick={() => {
-                const fileName =
-                  meta.filePath.split("/").pop() || "component.tsx";
-                const blob = new Blob([sourceCode], {
-                  type: "text/plain;charset=utf-8",
-                });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = fileName;
-                a.click();
-                URL.revokeObjectURL(url);
-              }}
-              className="flex-1 h-9 px-3 rounded-[8px] bg-[#facc15] border border-[#eab308] text-[#141413] text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer hover:bg-[#fde047]"
-            >
-              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path
-                  d="M8 2.5v7.5m0 0l-3-3m3 3l3-3M2.5 11.5v1.25c0 .41.34.75.75.75h9.5c.41 0 .75-.34.75-.75V11.5"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <span>Download TSX</span>
-            </button>
-            <button
-              type="button"
-              data-track="panel_copy_jsx"
-              onClick={() => {
-                onCopyJsx();
-                flashCopy("jsx");
-              }}
-              className="h-9 px-3 rounded-[8px] border border-[#272730] bg-[#141418] text-[#e4e4e7] text-[12.5px] font-medium inline-flex items-center justify-center cursor-pointer hover:border-[#3a3a46]"
-            >
-              {copiedBlock === "jsx" ? "Copied" : "Copy JSX"}
-            </button>
-          </div>
-
           {panel}
         </aside>
       </div>
+
+      {statusMsg && (
+        <div
+          role="status"
+          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-full border border-[#32323c] bg-[#141418]/95 backdrop-blur-md text-[12px] font-medium text-[#f4f4f5] shadow-[0_12px_32px_rgba(0,0,0,0.5)] inline-flex items-center gap-2 pointer-events-none"
+        >
+          <Check className="w-3.5 h-3.5 text-[#facc15]" aria-hidden="true" />
+          <span>{statusMsg}</span>
+        </div>
+      )}
     </div>
   );
 }

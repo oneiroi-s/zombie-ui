@@ -19,4 +19,27 @@ export function trackEvent(event: string, props?: TrackProps) {
   if (typeof window.gtag === "function") {
     window.gtag("event", event, props ?? {});
   }
+
+  try {
+    const body = JSON.stringify({
+      event,
+      path: typeof props?.path === "string" ? props.path : window.location.pathname,
+      label: typeof props?.label === "string" ? props.label : undefined,
+      component: typeof props?.component === "string" ? props.component : undefined,
+    });
+
+    if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+      const blob = new Blob([body], { type: "application/json" });
+      navigator.sendBeacon("/api/analytics", blob);
+    } else {
+      void fetch("/api/analytics", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+        keepalive: true,
+      });
+    }
+  } catch {
+    // Ignore beacon/network errors
+  }
 }

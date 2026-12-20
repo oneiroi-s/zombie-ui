@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ClickTracker } from "@/components/analytics/ClickTracker";
+import { NewsletterPopup } from "@/components/newsletter/NewsletterPopup";
 import { BASE_SEO_KEYWORDS, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
@@ -152,6 +153,7 @@ gtag('js', new Date());${gaId ? `\ngtag('config', '${gaId}');` : ""}`,
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <ClickTracker />
+        <NewsletterPopup />
         {children}
       </body>
     </html>

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { DocsLeftSidebar } from "@/components/studio/DocsLeftSidebar";
 
 const TOC_ITEMS = [
@@ -164,9 +165,12 @@ for React & Figma Make
                 href="https://github.com/oneiroi-s/zombie-ui"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center h-9 px-3.5 rounded-[8px] border border-[#272730] bg-[#121216] text-[#e4e4e7] text-[13px] font-medium no-underline hover:border-[#3a3a46] hover:bg-[#18181e] hover:-translate-y-px"
+                data-track="github_click"
+                data-track-label="GitHub"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[8px] border border-[#272730] bg-[#121216] text-[#e4e4e7] text-[13px] font-medium no-underline hover:border-[#3a3a46] hover:bg-[#18181e] hover:-translate-y-px"
               >
-                GitHub &#8599;
+                <span>GitHub</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
           </section>
@@ -209,8 +213,10 @@ for React & Figma Make
                   HTML <code className="text-[#e4e4e7]">.md</code> spec for
                   Figma Make.
                 </p>
-                <div className="font-mono text-[12px] px-[11px] py-[9px] rounded-[8px] bg-[#09090c] border border-[#1e1e25] text-[#e4e4e7] overflow-x-auto whitespace-nowrap">
-                  Copy for Figma Make &rarr; Paste into prompt
+                <div className="font-mono text-[12px] px-[11px] py-[9px] rounded-[8px] bg-[#09090c] border border-[#1e1e25] text-[#e4e4e7] overflow-x-auto whitespace-nowrap inline-flex items-center gap-1.5">
+                  <span>Copy for Figma Make</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-[#facc15] shrink-0" aria-hidden="true" />
+                  <span>Paste into prompt</span>
                 </div>
               </div>
             </div>
@@ -264,9 +270,10 @@ for React & Figma Make
               <div>
                 <Link
                   href={currentAudience.ctaHref}
-                  className="text-[13px] font-semibold text-[#facc15] no-underline"
+                  className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#facc15] no-underline"
                 >
-                  {currentAudience.ctaLabel} &rarr;
+                  <span>{currentAudience.ctaLabel}</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -301,7 +308,7 @@ for React & Figma Make
                     <span className="text-[12px] text-[#a1a1aa] font-mono">
                       {item.exportType}
                     </span>
-                    <span className="text-[13px] text-[#facc15]">&rarr;</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-[#facc15]" aria-hidden="true" />
                   </div>
                 </Link>
               ))}
@@ -366,6 +373,8 @@ for React & Figma Make
                 href="https://github.com/oneiroi-s/zombie-ui"
                 target="_blank"
                 rel="noopener noreferrer"
+                data-track="github_click"
+                data-track-label="GitHub"
                 className="text-[#a1a1aa] no-underline hover:text-[#f4f4f5]"
               >
                 GitHub
