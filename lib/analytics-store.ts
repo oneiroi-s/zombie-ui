@@ -194,7 +194,7 @@ export async function getAnalyticsSummary() {
   const collectionId = getAnalyticsCollectionId();
   if (collectionId && isAppwriteConfigured()) {
     const res = await listAppwriteDocuments(collectionId, [
-      JSON.stringify({ method: "orderDesc", attribute: "ts" }),
+      JSON.stringify({ method: "orderDesc", attribute: "$createdAt" }),
       JSON.stringify({ method: "limit", values: [250] }),
     ]);
 

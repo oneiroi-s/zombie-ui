@@ -114,7 +114,7 @@ export function AdminLoginClient() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@zombieui.xyz"
-                className="h-10 w-full rounded-[8px] border border-[#272730] bg-[#0b0b0f] pl-9 pr-3 text-[13px] text-[#f4f4f5] placeholder:text-[#52525b] outline-none transition-colors focus:border-[#facc15]"
+                className="h-10 w-full rounded-[8px] border border-[#272730] bg-[#0b0b0f] pl-9 pr-3 text-[13px] text-[#f4f4f5] placeholder:text-[#52525b] outline-none transition-colors focus:border-[#facc15] [&:-webkit-autofill]:shadow-[inset_0_0_0px_1000px_#0b0b0f] [&:-webkit-autofill]:[-webkit-text-fill-color:#f4f4f5]"
               />
             </div>
           </div>
@@ -136,7 +136,7 @@ export function AdminLoginClient() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                className="h-10 w-full rounded-[8px] border border-[#272730] bg-[#0b0b0f] pl-9 pr-10 text-[13px] text-[#f4f4f5] placeholder:text-[#52525b] outline-none transition-colors focus:border-[#facc15]"
+                className="h-10 w-full rounded-[8px] border border-[#272730] bg-[#0b0b0f] pl-9 pr-10 text-[13px] text-[#f4f4f5] placeholder:text-[#52525b] outline-none transition-colors focus:border-[#facc15] [&:-webkit-autofill]:shadow-[inset_0_0_0px_1000px_#0b0b0f] [&:-webkit-autofill]:[-webkit-text-fill-color:#f4f4f5]"
               />
               <button
                 type="button"

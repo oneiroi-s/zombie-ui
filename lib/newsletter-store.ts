@@ -73,17 +73,25 @@ export async function subscribeNewsletter(input: {
   const collectionId = getNewsletterCollectionId();
   if (collectionId) {
     const rowId = await emailToRowId(email);
-    const created = await createAppwriteDocument(
+    const baseData = {
+      email,
+      sourcePath,
+      ...(role ? { role } : {}),
+      ...(note ? { note } : {}),
+    };
+    let created = await createAppwriteDocument(
       collectionId,
-      {
-        email,
-        sourcePath,
-        ts,
-        ...(role ? { role } : {}),
-        ...(note ? { note } : {}),
-      },
+      { ...baseData, ts },
       rowId,
     );
+    // Support Appwrite TablesDB where `ts` column was created as text/string
+    if (!created) {
+      created = await createAppwriteDocument(
+        collectionId,
+        { ...baseData, ts: String(ts) },
+        rowId,
+      );
+    }
     if (created?.$id) {
       subscriber.id = created.$id;
       return { subscriber, storage: "appwrite" };
@@ -107,24 +115,26 @@ export async function getNewsletterSummary(): Promise<NewsletterSummary> {
 
   if (collectionId) {
     const res = await listAppwriteDocuments(collectionId, [
-      JSON.stringify({ method: "orderDesc", attribute: "ts" }),
+      JSON.stringify({ method: "orderDesc", attribute: "$createdAt" }),
       JSON.stringify({ method: "limit", values: [100] }),
     ]);
 
     if (res) {
-      const subscribers: NewsletterSubscriber[] = res.documents.map((doc) => ({
-        id: doc.$id,
-        email: String(doc.email ?? ""),
-        role:
-          typeof doc.role === "string" && doc.role ? doc.role : undefined,
-        note:
-          typeof doc.note === "string" && doc.note ? doc.note : undefined,
-        sourcePath: String(doc.sourcePath ?? "/"),
-        ts:
-          typeof doc.ts === "number"
-            ? doc.ts
-            : Date.parse(doc.$createdAt) || Date.now(),
-      }));
+      const subscribers: NewsletterSubscriber[] = res.documents
+        .filter((doc) => typeof doc.email === "string" && doc.email.trim())
+        .map((doc) => ({
+          id: doc.$id,
+          email: String(doc.email),
+          role:
+            typeof doc.role === "string" && doc.role ? doc.role : undefined,
+          note:
+            typeof doc.note === "string" && doc.note ? doc.note : undefined,
+          sourcePath: String(doc.sourcePath ?? "/"),
+          ts:
+            typeof doc.ts === "number"
+              ? doc.ts
+              : Number(doc.ts) || Date.parse(doc.$createdAt) || Date.now(),
+        }));
 
       return {
         storage: "appwrite",
