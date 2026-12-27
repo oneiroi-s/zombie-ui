@@ -1,3 +1,5 @@
+import { getEnv } from "@/lib/env";
+
 interface AppwriteConfig {
   endpoint: string;
   projectId: string;
@@ -15,14 +17,12 @@ export interface AppwriteDocument<T = Record<string, unknown>> {
 }
 
 function getAppwriteConfig(): AppwriteConfig | null {
-  const endpoint = process.env.APPWRITE_ENDPOINT?.trim().replace(/\/+$/, "");
-  const projectId = process.env.APPWRITE_PROJECT_ID?.trim();
-  const apiKey = process.env.APPWRITE_API_KEY?.trim();
-  const databaseId = process.env.APPWRITE_DATABASE_ID?.trim();
-  const analyticsCollectionId =
-    process.env.APPWRITE_ANALYTICS_COLLECTION_ID?.trim() || undefined;
-  const newsletterCollectionId =
-    process.env.APPWRITE_NEWSLETTER_COLLECTION_ID?.trim() || undefined;
+  const endpoint = getEnv("APPWRITE_ENDPOINT")?.replace(/\/+$/, "");
+  const projectId = getEnv("APPWRITE_PROJECT_ID");
+  const apiKey = getEnv("APPWRITE_API_KEY");
+  const databaseId = getEnv("APPWRITE_DATABASE_ID");
+  const analyticsCollectionId = getEnv("APPWRITE_ANALYTICS_COLLECTION_ID");
+  const newsletterCollectionId = getEnv("APPWRITE_NEWSLETTER_COLLECTION_ID");
 
   if (!endpoint || !projectId || !apiKey || !databaseId) {
     return null;
@@ -213,8 +213,8 @@ export async function clearAppwriteCollection(
 }
 
 export function isAppwriteAuthConfigured(): boolean {
-  const endpoint = process.env.APPWRITE_ENDPOINT?.trim();
-  const projectId = process.env.APPWRITE_PROJECT_ID?.trim();
+  const endpoint = getEnv("APPWRITE_ENDPOINT");
+  const projectId = getEnv("APPWRITE_PROJECT_ID");
   return Boolean(endpoint && projectId);
 }
 
@@ -222,8 +222,8 @@ export async function authenticateWithAppwrite(
   email: string,
   password: string,
 ): Promise<{ ok: boolean; status: number; userId?: string }> {
-  const endpoint = process.env.APPWRITE_ENDPOINT?.trim().replace(/\/+$/, "");
-  const projectId = process.env.APPWRITE_PROJECT_ID?.trim();
+  const endpoint = getEnv("APPWRITE_ENDPOINT")?.replace(/\/+$/, "");
+  const projectId = getEnv("APPWRITE_PROJECT_ID");
   if (!endpoint || !projectId) {
     return { ok: false, status: 503 };
   }

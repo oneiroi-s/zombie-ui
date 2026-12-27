@@ -12,6 +12,7 @@ import {
   isAppwriteAuthConfigured,
 } from "@/lib/appwrite";
 import { recordAnalyticsEvent } from "@/lib/analytics-store";
+import { getEnv } from "@/lib/env";
 
 const LoginSchema = z.object({
   email: z.string().trim().email().max(120),
@@ -48,7 +49,7 @@ export async function POST(req: Request) {
     const useAppwriteAuth = isAppwriteAuthConfigured();
 
     if (useAppwriteAuth) {
-      const configuredAdminEmail = process.env.ADMIN_EMAIL?.trim();
+      const configuredAdminEmail = getEnv("ADMIN_EMAIL");
       if (!configuredAdminEmail) {
         return NextResponse.json(
           {

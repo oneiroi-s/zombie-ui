@@ -1,14 +1,12 @@
 import { cookies } from "next/headers";
+import { getEnv } from "@/lib/env";
 
 export const ADMIN_COOKIE_NAME = "zui_admin_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24; // 24 hours
 
 function getSecret(): string | null {
-  const secret = (
-    process.env.ADMIN_SESSION_SECRET ||
-    process.env.ADMIN_PASSWORD ||
-    ""
-  ).trim();
+  const secret =
+    getEnv("ADMIN_SESSION_SECRET") || getEnv("ADMIN_PASSWORD") || "";
   return secret.length > 0 ? secret : null;
 }
 
@@ -37,8 +35,8 @@ export function getAdminCredentials(): {
   email: string;
   password: string;
 } {
-  const email = (process.env.ADMIN_EMAIL || "admin@zombieui.xyz").trim();
-  const password = (process.env.ADMIN_PASSWORD || "").trim();
+  const email = getEnv("ADMIN_EMAIL") || "admin@zombieui.xyz";
+  const password = getEnv("ADMIN_PASSWORD") || "";
   return {
     configured: password.length > 0,
     email,

@@ -4,6 +4,7 @@ import {
   getNewsletterCollectionId,
   listAppwriteDocuments,
 } from "@/lib/appwrite";
+import { getEnv } from "@/lib/env";
 
 export interface NewsletterSubscriber {
   id: string;
@@ -181,16 +182,16 @@ declare global {
 }
 
 function getDefaultPopupConfig(): NewsletterPopupConfig {
-  const envEnabled = process.env.NEWSLETTER_POPUP_ENABLED?.trim().toLowerCase();
+  const envEnabled = getEnv("NEWSLETTER_POPUP_ENABLED")?.toLowerCase();
   const enabled = envEnabled === "false" || envEnabled === "0" ? false : true;
 
-  const rawDelay = Number(process.env.NEWSLETTER_POPUP_DELAY_MS);
+  const rawDelay = Number(getEnv("NEWSLETTER_POPUP_DELAY_MS"));
   const delayMs =
     Number.isFinite(rawDelay) && rawDelay >= 0 && rawDelay <= 60000
       ? Math.round(rawDelay)
       : 4000;
 
-  const rawCooldown = Number(process.env.NEWSLETTER_POPUP_COOLDOWN_HOURS);
+  const rawCooldown = Number(getEnv("NEWSLETTER_POPUP_COOLDOWN_HOURS"));
   const cooldownHours =
     Number.isFinite(rawCooldown) && rawCooldown >= 0 && rawCooldown <= 720
       ? Math.round(rawCooldown)
