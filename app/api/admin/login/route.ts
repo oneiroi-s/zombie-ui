@@ -43,6 +43,7 @@ export async function POST(req: Request) {
         {
           error:
             "Sign-in is currently unavailable. Please contact the site administrator.",
+          code: "E_CFG_1",
         },
         { status: 503 },
       );
@@ -84,6 +85,7 @@ export async function POST(req: Request) {
           {
             error:
               "Sign-in is currently unavailable. Please contact the site administrator.",
+            code: "E_CFG_2",
           },
           { status: 503 },
         );
@@ -130,6 +132,7 @@ export async function POST(req: Request) {
           {
             error:
               "Sign-in is currently unavailable. Please contact the site administrator.",
+            code: "E_CFG_3",
           },
           { status: 503 },
         );
