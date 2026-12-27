@@ -4,7 +4,6 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowLeft, Eye, EyeOff, Lock, Mail } from "lucide-react";
-import { trackEvent } from "@/lib/analytics";
 
 export function AdminLoginClient() {
   const router = useRouter();
@@ -18,7 +17,6 @@ export function AdminLoginClient() {
     e.preventDefault();
     setError(null);
     setLoading(true);
-    trackEvent("admin_login_attempt", { path: "/admin/login" });
 
     try {
       const res = await fetch("/api/admin/login", {
@@ -33,23 +31,14 @@ export function AdminLoginClient() {
       };
 
       if (!res.ok) {
-        trackEvent("admin_login_failed", {
-          path: "/admin/login",
-          label: `status_${res.status}`,
-        });
         setError(data.error || "Sign in failed.");
         setLoading(false);
         return;
       }
 
-      trackEvent("admin_login_success", { path: "/admin/login" });
       router.push("/admin");
       router.refresh();
     } catch {
-      trackEvent("admin_login_failed", {
-        path: "/admin/login",
-        label: "network_error",
-      });
       setError("Network error. Please try again.");
       setLoading(false);
     }
@@ -156,7 +145,6 @@ export function AdminLoginClient() {
           <button
             type="submit"
             disabled={loading}
-            data-track="admin_login_submit"
             className="mt-1 h-10 w-full rounded-[8px] bg-[#facc15] border border-[#eab308] text-[#141413] text-[13px] font-semibold cursor-pointer hover:bg-[#fde047] disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {loading ? "Signing in..." : "Sign in"}
