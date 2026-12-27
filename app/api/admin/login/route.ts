@@ -8,8 +8,10 @@ import {
   signAdminSession,
 } from "@/lib/admin-auth";
 import {
+  authenticateAdminTable,
   authenticateWithSupabase,
   isSupabaseAuthConfigured,
+  isSupabaseConfigured,
 } from "@/lib/supabase";
 import { recordAnalyticsEvent } from "@/lib/analytics-store";
 import { getEnv } from "@/lib/env";
@@ -36,6 +38,7 @@ export async function POST(req: Request) {
     }
 
     if (!isAdminSessionSecretConfigured()) {
+      console.error("[admin/login] 503: ADMIN_SESSION_SECRET is missing");
       return NextResponse.json(
         {
           error:
@@ -46,11 +49,37 @@ export async function POST(req: Request) {
     }
 
     const creds = getAdminCredentials();
+    const useSupabaseTable = isSupabaseConfigured();
     const useSupabaseAuth = isSupabaseAuthConfigured();
 
-    if (useSupabaseAuth) {
+    let authenticatedViaTable = false;
+    if (useSupabaseTable) {
+      const tableRes = await authenticateAdminTable(
+        parsed.data.email,
+        parsed.data.password,
+      );
+      if (tableRes.found) {
+        if (!tableRes.ok) {
+          await recordAnalyticsEvent({
+            event: "admin_login_failed",
+            path: "/admin/login",
+            label: "invalid_table_credentials",
+          });
+          return NextResponse.json(
+            { error: "Invalid email or password." },
+            { status: 401 },
+          );
+        }
+        authenticatedViaTable = true;
+      }
+    }
+
+    if (authenticatedViaTable) {
+      // Authenticated via Supabase admin_users table
+    } else if (useSupabaseAuth) {
       const configuredAdminEmail = getEnv("ADMIN_EMAIL");
       if (!configuredAdminEmail) {
+        console.error("[admin/login] 503: ADMIN_EMAIL is missing");
         return NextResponse.json(
           {
             error:
@@ -94,6 +123,9 @@ export async function POST(req: Request) {
       }
     } else {
       if (!creds.configured) {
+        console.error(
+          "[admin/login] 503: Neither SUPABASE_URL+KEY nor ADMIN_PASSWORD is configured",
+        );
         return NextResponse.json(
           {
             error:

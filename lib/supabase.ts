@@ -1,4 +1,5 @@
 import { getEnv } from "@/lib/env";
+import { verifyAdminPassword } from "@/lib/admin-auth";
 
 interface SupabaseConfig {
   url: string;
@@ -26,6 +27,10 @@ function getSupabaseConfig(): SupabaseConfig | null {
     newsletterTable:
       getEnv("SUPABASE_NEWSLETTER_TABLE") || "newsletter_subscribers",
   };
+}
+
+export function getAdminUsersTableName(): string {
+  return getEnv("SUPABASE_ADMIN_TABLE") || "admin_users";
 }
 
 export function isSupabaseConfigured(): boolean {
@@ -201,4 +206,40 @@ export async function authenticateWithSupabase(
   } finally {
     clearTimeout(timer);
   }
+}
+
+export async function authenticateAdminTable(
+  email: string,
+  password: string,
+): Promise<{ found: boolean; ok: boolean; email?: string }> {
+  if (!isSupabaseConfigured()) {
+    return { found: false, ok: false };
+  }
+
+  const table = getAdminUsersTableName();
+  const normalizedEmail = email.trim().toLowerCase();
+  const res = await selectSupabaseRows<{
+    id?: string;
+    email?: string;
+    password_hash?: string;
+  }>(
+    table,
+    `email=eq.${encodeURIComponent(normalizedEmail)}&select=id,email,password_hash&limit=1`,
+  );
+
+  if (!res || res.rows.length === 0) {
+    return { found: false, ok: false };
+  }
+
+  const user = res.rows[0];
+  if (!user.password_hash) {
+    return { found: true, ok: false };
+  }
+
+  const valid = await verifyAdminPassword(password, user.password_hash);
+  return {
+    found: true,
+    ok: valid,
+    email: user.email || normalizedEmail,
+  };
 }
