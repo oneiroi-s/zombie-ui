@@ -1,10 +1,10 @@
 import {
-  clearAppwriteCollection,
-  createAppwriteDocument,
-  getAnalyticsCollectionId,
-  isAppwriteConfigured,
-  listAppwriteDocuments,
-} from "@/lib/appwrite";
+  deleteAllSupabaseRows,
+  getSupabaseTableNames,
+  insertSupabaseRow,
+  isSupabaseConfigured,
+  selectSupabaseRows,
+} from "@/lib/supabase";
 
 export interface AnalyticsRecord {
   id: string;
@@ -48,17 +48,17 @@ export async function recordAnalyticsEvent(input: {
     store.length = MAX_RECORDS;
   }
 
-  const collectionId = getAnalyticsCollectionId();
-  if (collectionId && isAppwriteConfigured()) {
-    const created = await createAppwriteDocument(collectionId, {
+  if (isSupabaseConfigured()) {
+    const { analyticsTable } = getSupabaseTableNames();
+    const created = await insertSupabaseRow(analyticsTable, {
       event: record.event,
       path: record.path,
       ts: record.ts,
       ...(record.label ? { label: record.label } : {}),
       ...(record.component ? { component: record.component } : {}),
     });
-    if (created?.$id) {
-      record.id = created.$id;
+    if (created?.id) {
+      record.id = String(created.id);
     }
   }
 
@@ -110,7 +110,7 @@ const CATALOG_COMPONENTS = [
 
 function summarizeRecords(
   records: AnalyticsRecord[],
-  storage: "appwrite" | "memory",
+  storage: "supabase" | "memory",
   totalCount?: number,
 ) {
   let pageViews = 0;
@@ -191,29 +191,30 @@ function summarizeRecords(
 }
 
 export async function getAnalyticsSummary() {
-  const collectionId = getAnalyticsCollectionId();
-  if (collectionId && isAppwriteConfigured()) {
-    const res = await listAppwriteDocuments(collectionId, [
-      JSON.stringify({ method: "orderDesc", attribute: "$createdAt" }),
-      JSON.stringify({ method: "limit", values: [250] }),
-    ]);
+  if (isSupabaseConfigured()) {
+    const { analyticsTable } = getSupabaseTableNames();
+    const res = await selectSupabaseRows<{
+      id?: string;
+      event?: string;
+      path?: string;
+      label?: string | null;
+      component?: string | null;
+      ts?: number | string;
+    }>(analyticsTable, "select=*&order=ts.desc&limit=250");
 
     if (res) {
-      const records: AnalyticsRecord[] = res.documents.map((doc) => ({
-        id: doc.$id,
-        event: String(doc.event ?? "unknown"),
-        path: String(doc.path ?? "/"),
-        label: typeof doc.label === "string" && doc.label ? doc.label : undefined,
+      const records: AnalyticsRecord[] = res.rows.map((row, idx) => ({
+        id: String(row.id ?? `sb-${idx}`),
+        event: String(row.event ?? "unknown"),
+        path: String(row.path ?? "/"),
+        label: typeof row.label === "string" && row.label ? row.label : undefined,
         component:
-          typeof doc.component === "string" && doc.component
-            ? doc.component
+          typeof row.component === "string" && row.component
+            ? row.component
             : undefined,
-        ts:
-          typeof doc.ts === "number"
-            ? doc.ts
-            : Date.parse(doc.$createdAt) || Date.now(),
+        ts: Number(row.ts) || Date.now(),
       }));
-      return summarizeRecords(records, "appwrite", res.total);
+      return summarizeRecords(records, "supabase", res.total);
     }
   }
 
@@ -224,10 +225,10 @@ export async function clearAnalyticsData(): Promise<{ deletedFromDb: number }> {
   const store = getStore();
   store.length = 0;
 
-  const collectionId = getAnalyticsCollectionId();
-  if (collectionId && isAppwriteConfigured()) {
-    const deletedFromDb = await clearAppwriteCollection(collectionId);
-    return { deletedFromDb };
+  if (isSupabaseConfigured()) {
+    const { analyticsTable } = getSupabaseTableNames();
+    const ok = await deleteAllSupabaseRows(analyticsTable);
+    return { deletedFromDb: ok ? 1 : 0 };
   }
 
   return { deletedFromDb: 0 };

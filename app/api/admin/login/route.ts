@@ -8,9 +8,9 @@ import {
   signAdminSession,
 } from "@/lib/admin-auth";
 import {
-  authenticateWithAppwrite,
-  isAppwriteAuthConfigured,
-} from "@/lib/appwrite";
+  authenticateWithSupabase,
+  isSupabaseAuthConfigured,
+} from "@/lib/supabase";
 import { recordAnalyticsEvent } from "@/lib/analytics-store";
 import { getEnv } from "@/lib/env";
 
@@ -46,9 +46,9 @@ export async function POST(req: Request) {
     }
 
     const creds = getAdminCredentials();
-    const useAppwriteAuth = isAppwriteAuthConfigured();
+    const useSupabaseAuth = isSupabaseAuthConfigured();
 
-    if (useAppwriteAuth) {
+    if (useSupabaseAuth) {
       const configuredAdminEmail = getEnv("ADMIN_EMAIL");
       if (!configuredAdminEmail) {
         return NextResponse.json(
@@ -77,7 +77,7 @@ export async function POST(req: Request) {
         );
       }
 
-      const authRes = await authenticateWithAppwrite(
+      const authRes = await authenticateWithSupabase(
         parsed.data.email,
         parsed.data.password,
       );
@@ -85,7 +85,7 @@ export async function POST(req: Request) {
         await recordAnalyticsEvent({
           event: "admin_login_failed",
           path: "/admin/login",
-          label: `appwrite_status_${authRes.status}`,
+          label: `supabase_status_${authRes.status}`,
         });
         return NextResponse.json(
           { error: "Invalid email or password." },

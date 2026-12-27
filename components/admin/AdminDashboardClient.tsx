@@ -28,7 +28,7 @@ import type {
 } from "@/lib/newsletter-store";
 
 interface AnalyticsSummary {
-  storage: "appwrite" | "memory";
+  storage: "supabase" | "memory";
   totalEvents: number;
   pageViews: number;
   buttonClicks: number;
@@ -391,7 +391,7 @@ export function AdminDashboardClient({
                   ? "border-[rgba(239,68,68,0.65)] bg-[rgba(239,68,68,0.18)] text-[#fecaca]"
                   : "border-white/10 bg-[#141418] text-[#fca5a5] hover:border-[rgba(239,68,68,0.45)]"
               }`}
-              title="Delete all analytics & newsletter data from memory and Appwrite DB"
+              title="Delete all analytics & newsletter data from memory and database"
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span>
@@ -429,13 +429,13 @@ export function AdminDashboardClient({
                 Analytics DB:{" "}
                 <strong
                   className={
-                    data.storage === "appwrite"
+                    data.storage === "supabase"
                       ? "text-[#4ade80]"
                       : "text-[#fde047]"
                   }
                 >
-                  {data.storage === "appwrite"
-                    ? "Appwrite Connected"
+                  {data.storage === "supabase"
+                    ? "Connected"
                     : "In-memory Fallback"}
                 </strong>
               </span>
@@ -447,13 +447,13 @@ export function AdminDashboardClient({
                 Newsletter DB:{" "}
                 <strong
                   className={
-                    newsletter.storage === "appwrite"
+                    newsletter.storage === "supabase"
                       ? "text-[#4ade80]"
                       : "text-[#fde047]"
                   }
                 >
-                  {newsletter.storage === "appwrite"
-                    ? "Appwrite Connected"
+                  {newsletter.storage === "supabase"
+                    ? "Connected"
                     : "In-memory Fallback"}
                 </strong>
               </span>
@@ -1000,10 +1000,10 @@ export function AdminDashboardClient({
                   Subscribers ({filteredSubscribers.length})
                 </span>
                 <span className="text-[11.5px] font-mono text-[#8e8e98]">
-                  {newsletter.storage === "appwrite"
-                    ? "Appwrite Table Connected"
+                  {newsletter.storage === "supabase"
+                    ? "Database Connected"
                     : newsletter.configured
-                      ? "Appwrite error — memory fallback"
+                      ? "DB error — memory fallback"
                       : "In-memory fallback"}
                 </span>
               </div>

@@ -1,9 +1,10 @@
 import {
-  clearAppwriteCollection,
-  createAppwriteDocument,
-  getNewsletterCollectionId,
-  listAppwriteDocuments,
-} from "@/lib/appwrite";
+  deleteAllSupabaseRows,
+  getSupabaseTableNames,
+  insertSupabaseRow,
+  isSupabaseConfigured,
+  selectSupabaseRows,
+} from "@/lib/supabase";
 import { getEnv } from "@/lib/env";
 
 export interface NewsletterSubscriber {
@@ -46,7 +47,7 @@ export async function subscribeNewsletter(input: {
   sourcePath?: string;
 }): Promise<{
   subscriber: NewsletterSubscriber;
-  storage: "appwrite" | "memory";
+  storage: "supabase" | "memory";
 }> {
   const email = input.email.trim().toLowerCase().slice(0, 160);
   const role = input.role ? input.role.trim().slice(0, 40) : undefined;
@@ -71,74 +72,63 @@ export async function subscribeNewsletter(input: {
     }
   }
 
-  const collectionId = getNewsletterCollectionId();
-  if (collectionId) {
-    const rowId = await emailToRowId(email);
-    const baseData = {
-      email,
-      sourcePath,
-      ...(role ? { role } : {}),
-      ...(note ? { note } : {}),
-    };
-    let created = await createAppwriteDocument(
-      collectionId,
-      { ...baseData, ts },
-      rowId,
+  if (isSupabaseConfigured()) {
+    const { newsletterTable } = getSupabaseTableNames();
+    const created = await insertSupabaseRow(
+      newsletterTable,
+      {
+        email,
+        source_path: sourcePath,
+        ts,
+        ...(role ? { role } : {}),
+        ...(note ? { note } : {}),
+      },
+      { onConflict: "email" },
     );
-    // Support Appwrite TablesDB where `ts` column was created as text/string
-    if (!created) {
-      created = await createAppwriteDocument(
-        collectionId,
-        { ...baseData, ts: String(ts) },
-        rowId,
-      );
+    if (created?.id) {
+      subscriber.id = String(created.id);
     }
-    if (created?.$id) {
-      subscriber.id = created.$id;
-      return { subscriber, storage: "appwrite" };
-    }
-    return { subscriber, storage: "appwrite" };
+    return { subscriber, storage: "supabase" };
   }
 
   return { subscriber, storage: "memory" };
 }
 
 export interface NewsletterSummary {
-  storage: "appwrite" | "memory";
+  storage: "supabase" | "memory";
   configured: boolean;
   totalSubscribers: number;
   subscribers: NewsletterSubscriber[];
 }
 
 export async function getNewsletterSummary(): Promise<NewsletterSummary> {
-  const collectionId = getNewsletterCollectionId();
-  const configured = Boolean(collectionId);
+  const configured = isSupabaseConfigured();
 
-  if (collectionId) {
-    const res = await listAppwriteDocuments(collectionId, [
-      JSON.stringify({ method: "orderDesc", attribute: "$createdAt" }),
-      JSON.stringify({ method: "limit", values: [100] }),
-    ]);
+  if (configured) {
+    const { newsletterTable } = getSupabaseTableNames();
+    const res = await selectSupabaseRows<{
+      id?: string;
+      email?: string;
+      role?: string | null;
+      note?: string | null;
+      source_path?: string;
+      ts?: number | string;
+    }>(newsletterTable, "select=*&order=ts.desc&limit=100");
 
     if (res) {
-      const subscribers: NewsletterSubscriber[] = res.documents
-        .filter((doc) => typeof doc.email === "string" && doc.email.trim())
-        .map((doc) => ({
-          id: doc.$id,
-          email: String(doc.email),
-          role:
-            typeof doc.role === "string" && doc.role ? doc.role : undefined,
-          note:
-            typeof doc.note === "string" && doc.note ? doc.note : undefined,
-          sourcePath: String(doc.sourcePath ?? "/"),
-          ts:
-            typeof doc.ts === "number"
-              ? doc.ts
-              : Number(doc.ts) || Date.parse(doc.$createdAt) || Date.now(),
+      const subscribers: NewsletterSubscriber[] = res.rows
+        .filter((row) => typeof row.email === "string" && row.email.trim())
+        .map((row, idx) => ({
+          id: String(row.id ?? `sb-sub-${idx}`),
+          email: String(row.email),
+          role: typeof row.role === "string" && row.role ? row.role : undefined,
+          note: typeof row.note === "string" && row.note ? row.note : undefined,
+          sourcePath: String(row.source_path ?? "/"),
+          ts: Number(row.ts) || Date.now(),
         }));
 
       return {
-        storage: "appwrite",
+        storage: "supabase",
         configured,
         totalSubscribers: res.total,
         subscribers,
@@ -159,10 +149,10 @@ export async function clearNewsletterData(): Promise<{ deletedFromDb: number }> 
   const store = getMemoryStore();
   store.length = 0;
 
-  const collectionId = getNewsletterCollectionId();
-  if (collectionId) {
-    const deletedFromDb = await clearAppwriteCollection(collectionId);
-    return { deletedFromDb };
+  if (isSupabaseConfigured()) {
+    const { newsletterTable } = getSupabaseTableNames();
+    const ok = await deleteAllSupabaseRows(newsletterTable);
+    return { deletedFromDb: ok ? 1 : 0 };
   }
 
   return { deletedFromDb: 0 };

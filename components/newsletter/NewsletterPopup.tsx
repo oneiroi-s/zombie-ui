@@ -358,7 +358,7 @@ export function NewsletterPopup() {
             </button>
 
             <p className="text-center text-[11px] text-[#71717a]">
-              Unsubscribe anytime. Stored securely in Appwrite.
+              Unsubscribe anytime. Zero spam.
             </p>
           </form>
         )}

@@ -159,7 +159,7 @@ export function AdminLoginClient() {
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Back to Zombie UI</span>
           </Link>
-          <span>Appwrite Auth + Analytics</span>
+          <span>Admin Portal</span>
         </div>
       </div>
     </div>
